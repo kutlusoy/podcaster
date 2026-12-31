@@ -38,7 +38,6 @@ def _parser():
 
     render = sub.add_parser("render", parents=[engine], help="create the audio file")
     render.add_argument("script")
-    render.add_argument("--mic", choices=list(script.MICS), help="tone preset, default from the profile")
     render.add_argument("-o", "--output", default="output/episode.mp3")
 
     audition = sub.add_parser("audition", parents=[engine], help="create host voice samples")
@@ -101,7 +100,7 @@ def main(argv=None):
 
             # Dummy tones must never end up as real host references.
             voice_dir = args.voices + "-dummy" if args.dummy else args.voices
-            seconds = render(data, _engine(args), args.output, voice_dir, mic=args.mic)
+            seconds = render(data, _engine(args), args.output, voice_dir)
             print(f"{args.output}: {seconds / 60:.1f} minutes")
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"error: {exc}", file=sys.stderr)

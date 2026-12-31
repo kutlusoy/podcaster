@@ -2,8 +2,6 @@ import json
 import re
 from pathlib import Path
 
-from .mix import MICS
-
 LANGUAGES = {"de": 140, "en": 155}
 
 EMOTIONS = {
@@ -82,8 +80,6 @@ def validate(data):
         raise ScriptError(f"language must be one of {', '.join(LANGUAGES)}")
     if data.get("profile", DEFAULT_PROFILE) not in PROFILES:
         raise ScriptError(f"profile must be one of {', '.join(PROFILES)}")
-    if data.get("mic") not in (None, *MICS):
-        raise ScriptError(f"mic must be one of {', '.join(MICS)}")
     hosts = data.get("hosts")
     if not isinstance(hosts, dict) or not hosts:
         raise ScriptError("hosts must map speaker labels to host names")

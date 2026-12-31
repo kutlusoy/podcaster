@@ -20,7 +20,7 @@ python -m podcaster profiles
 python -m podcaster profiles <name>
 ```
 
-Put it into the script as `"profile"`. Follow its `rules`, use its `emotions`, keep turns within `turn_words` and match `hosts`. Its speaking style, default gap and microphone preset are applied automatically. If the user finds the sound too dull or too sharp, render with `--mic studio` or `--mic radio`. Where a profile rule and a general rule below differ, the profile wins.
+Put it into the script as `"profile"`. Follow its `rules`, use its `emotions`, keep turns within `turn_words` and match `hosts`. Its speaking style and default gap are applied automatically. Where a profile rule and a general rule below differ, the profile wins.
 
 ## 3. Research
 

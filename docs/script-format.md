@@ -8,7 +8,6 @@ One UTF-8 JSON file per episode. Example: [`examples/demo-en.json`](../examples/
 | `hosts` | yes | speaker label to host name, see `python -m podcaster hosts` |
 | `turns` | yes | list of spoken turns in playback order |
 | `profile` | no | content profile, default `podcast`, see `python -m podcaster profiles` |
-| `mic` | no | `radio`, `studio` or `natural`, default from the profile |
 | `title` | no | episode title |
 | `minutes` | no | target length, `check` warns if the estimate is off by more than 15 % |
 | `sources` | no | documents and URLs the content is based on |

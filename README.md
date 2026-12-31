@@ -94,20 +94,6 @@ The agent picks a profile to match the content. It sets the writing rules, speak
 
 Profiles live in [`podcaster/profiles.json`](podcaster/profiles.json) and can be edited or extended.
 
-## Microphone presets
-
-Each voice is measured and equalized towards the preset, with light noise reduction.
-
-| Preset | Sound |
-|---|---|
-| `radio` | warm and full, little harshness, default for most profiles |
-| `studio` | clearer and more present, used by `news` and `explainer` |
-| `natural` | the model output, unprocessed |
-
-```bash
-python -m podcaster render examples/demo-en.json --mic studio
-```
-
 ## Hosts
 
 Three female (`lena`, `mira`, `clara`) and three male (`jonas`, `emil`, `david`). Their voices are generated from the descriptions in [`podcaster/hosts.json`](podcaster/hosts.json), not cloned from real people.

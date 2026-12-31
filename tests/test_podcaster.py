@@ -73,15 +73,6 @@ class AudioTest(unittest.TestCase):
         out = mix.assemble([(loud, 0, "a"), (quiet, 0, "a")], 1000)
         self.assertAlmostEqual(out[500] / out[1500], 4, places=3)
 
-    def test_radio_mic_tames_highs(self):
-        rate = 48000
-        t = np.arange(rate) / rate
-        wave = (0.1 * np.sin(2 * np.pi * 150 * t) + 0.1 * np.sin(2 * np.pi * 6500 * t)).astype(np.float32)
-        out = mix.equalize(wave, rate, mix.correction(wave, rate, "radio"))
-        before, after = (mix.band_levels(x, rate) for x in (wave, out))
-        self.assertLess(after[7] - after[1], before[7] - before[1] - 6)
-        self.assertIsNone(mix.correction(wave, rate, "natural"))
-
     def test_render_reuses_cache(self):
         class Counting(DummyEngine):
             calls = 0
@@ -95,7 +86,7 @@ class AudioTest(unittest.TestCase):
             engine = Counting()
             for _ in range(2):
                 seconds = render(script.load(DEMO), engine, tmp / "a.mp3", tmp / "voices", tmp / "cache", log=lambda _: None)
-            self.assertEqual(engine.calls, 2 + 10 + 4)
+            self.assertEqual(engine.calls, 2 * 4 + 10 + 4)  # tones never pass the noise check
             self.assertGreater(seconds, 10)
             self.assertTrue((tmp / "a.mp3").stat().st_size > 0)
             self.assertEqual(sf.info(tmp / "voices" / "lena-en.wav").samplerate, 48000)
