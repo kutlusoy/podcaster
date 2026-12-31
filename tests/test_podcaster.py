@@ -10,7 +10,7 @@ from podcaster import mix, script
 from podcaster.engine import DummyEngine
 from podcaster.render import render
 
-DEMO = Path(__file__).parent.parent / "examples" / "demo-de.json"
+DEMO = Path(__file__).parent.parent / "examples" / "demo-en.json"
 
 
 class ScriptTest(unittest.TestCase):
@@ -56,7 +56,7 @@ class AudioTest(unittest.TestCase):
             self.assertEqual(engine.calls, 2 + 8)
             self.assertGreater(seconds, 10)
             self.assertTrue((tmp / "a.mp3").stat().st_size > 0)
-            self.assertEqual(sf.info(tmp / "voices" / "lena-de.wav").samplerate, 48000)
+            self.assertEqual(sf.info(tmp / "voices" / "lena-en.wav").samplerate, 48000)
 
 
 if __name__ == "__main__":

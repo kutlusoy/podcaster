@@ -9,11 +9,13 @@ brief + sources -> research -> script.json -> voices -> studio mix -> mp3
      (agent)        (agent)      (agent)       (this repository)
 ```
 
+Demo: [audio](examples/demo-en.mp3), [script](examples/demo-en.json)
+
 ## Requirements
 
 - Python 3.10 to 3.12
 - ffmpeg
-- NVIDIA GPU with about 8 GB of memory, local or rented
+- NVIDIA GPU with about 8 GB of memory, local or rented. A CPU works with `--device cpu` but is much slower
 
 ## Setup
 
@@ -43,16 +45,16 @@ A chat model without a terminal can only write the script ([format](docs/script-
 
 ```bash
 python -m podcaster hosts
-python -m podcaster audition de
-python -m podcaster check examples/demo-de.json
-python -m podcaster render examples/demo-de.json -o output/demo.mp3
+python -m podcaster audition en
+python -m podcaster check examples/demo-en.json
+python -m podcaster render examples/demo-en.json -o output/demo.mp3
 ```
 
 ## Hosts
 
 Three female (`lena`, `mira`, `clara`) and three male (`jonas`, `emil`, `david`). Their voices are generated from the descriptions in [`podcaster/hosts.json`](podcaster/hosts.json), not cloned from real people.
 
-The first use of a host saves a reference clip in `voices/`. Keep these files: they make a host sound the same in every episode. If you dislike a voice, try `audition de lena --take 1`.
+The first use of a host saves a reference clip in `voices/`. Keep these files: they make a host sound the same in every episode. If you dislike a voice, try `audition en lena --take 1`.
 
 ## Limits
 

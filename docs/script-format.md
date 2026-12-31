@@ -1,6 +1,6 @@
 # Episode script format
 
-One UTF-8 JSON file per episode. Example: [`examples/demo-de.json`](../examples/demo-de.json).
+One UTF-8 JSON file per episode. Example: [`examples/demo-en.json`](../examples/demo-en.json).
 
 | Field | Required | Meaning |
 |---|---|---|

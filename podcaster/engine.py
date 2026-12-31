@@ -21,7 +21,8 @@ class VoxCPMEngine:
         except ImportError as exc:
             raise RuntimeError("Voice dependencies missing: pip install -r requirements-voice.txt") from exc
         self.torch = torch
-        self.model = VoxCPM.from_pretrained(MODEL_ID, load_denoiser=False, device=device)
+        self.model = VoxCPM.from_pretrained(MODEL_ID, load_denoiser=False, device=device,
+                                            optimize=torch.cuda.is_available())
         self.sample_rate = self.model.tts_model.sample_rate
         self.steps = steps
         self.cfg = cfg
