@@ -1,3 +1,4 @@
+import re
 import subprocess
 from pathlib import Path
 
@@ -15,25 +16,34 @@ def fade(wave, rate, seconds=0.012):
     return wave
 
 
-def level(wave, target=0.1):
-    """Match speech loudness between voices, ignoring silence."""
-    active = wave[np.abs(wave) > 0.01]
+def gain(waves, target=0.1):
+    """One gain per speaker: voices match, quiet and loud moments stay apart."""
+    active = np.concatenate([w[np.abs(w) > 0.01] for w in waves])
     if not len(active):
-        return wave
-    return wave * min(target / np.sqrt(np.mean(active ** 2)), 4.0)
+        return 1.0
+    return min(target / np.sqrt(np.mean(active ** 2)), 4.0)
 
 
 def assemble(clips, rate):
-    """clips: (wave, gap_seconds) pairs; a negative gap overlaps the previous turn."""
+    """clips: (wave, gap_seconds, speaker); a negative gap overlaps the previous turn."""
+    gains = {who: gain([w for w, _, s in clips if s == who]) for who in {c[2] for c in clips}}
     placed, end = [], 0
-    for i, (wave, gap) in enumerate(clips):
+    for i, (wave, gap, who) in enumerate(clips):
         start = max(0, end + int(gap * rate)) if i else 0
-        placed.append((start, fade(level(wave), rate)))
+        placed.append((start, fade(wave * gains[who], rate)))
         end = max(end, start + len(wave))
     mix = np.zeros(end, dtype=np.float32)
     for start, wave in placed:
         mix[start:start + len(wave)] += wave
     return mix
+
+
+def loudness(path):
+    report = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af", "ebur128", "-f", "null", "-"],
+        capture_output=True, text=True, check=True,
+    ).stderr
+    return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", report)[-1])
 
 
 def export(wave, rate, path):
@@ -44,10 +54,13 @@ def export(wave, rate, path):
     raw = path.with_name(path.stem + ".raw.wav")
     sf.write(raw, wave, rate, subtype="FLOAT")
     try:
+        # Static gain plus a peak limiter keeps the dynamic range of the voices.
+        boost = min(-16 - loudness(raw), 24)
+        codec = ["-b:a", "192k"] if path.suffix == ".mp3" else ["-c:a", "pcm_s24le"]
         subprocess.run(
             ["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw),
-             "-af", "highpass=f=60,acompressor=threshold=-18dB:ratio=2,loudnorm=I=-16:TP=-1.5:LRA=11",
-             "-ar", str(rate), str(path)],
+             "-af", f"volume={boost:.2f}dB,alimiter=limit=0.84:level=false",
+             "-ar", str(rate), *codec, str(path)],
             check=True,
         )
     finally:

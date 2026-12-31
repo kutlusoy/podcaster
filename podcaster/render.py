@@ -29,7 +29,7 @@ def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=pri
                 wave = engine.speak(text, style, seed, refs[host])
                 sf.write(path, wave, rate, subtype="FLOAT")
             parts.append(sf.read(path, dtype="float32")[0])
-        clips.append((np.concatenate(parts), turn.get("gap", script.DEFAULT_GAP)))
+        clips.append((np.concatenate(parts), turn.get("gap", script.DEFAULT_GAP), host))
         log(f"[{i}/{len(data['turns'])}] {host}")
     audio = mix.assemble(clips, rate)
     mix.export(audio, rate, output)

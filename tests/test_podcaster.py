@@ -37,8 +37,13 @@ class ScriptTest(unittest.TestCase):
 class AudioTest(unittest.TestCase):
     def test_overlap_shortens_the_mix(self):
         clip = np.full(1000, 0.1, dtype=np.float32)
-        self.assertEqual(len(mix.assemble([(clip, 0), (clip, -0.2)], 1000)), 1800)
-        self.assertEqual(len(mix.assemble([(clip, 0), (clip, 0.5)], 1000)), 2500)
+        self.assertEqual(len(mix.assemble([(clip, 0, "a"), (clip, -0.2, "b")], 1000)), 1800)
+        self.assertEqual(len(mix.assemble([(clip, 0, "a"), (clip, 0.5, "b")], 1000)), 2500)
+
+    def test_dynamics_survive_leveling(self):
+        loud, quiet = (np.full(1000, v, dtype=np.float32) for v in (0.2, 0.05))
+        out = mix.assemble([(loud, 0, "a"), (quiet, 0, "a")], 1000)
+        self.assertAlmostEqual(out[500] / out[1500], 4, places=3)
 
     def test_render_reuses_cache(self):
         class Counting(DummyEngine):
