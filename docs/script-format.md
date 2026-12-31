@@ -16,11 +16,30 @@ One UTF-8 JSON file per episode. Example: [`examples/demo-en.json`](../examples/
 | Field | Required | Meaning |
 |---|---|---|
 | `speaker` | yes | label from `hosts` |
-| `text` | yes | exactly what is spoken |
-| `emotion` | no | `neutral` (default), `warm`, `curious`, `excited`, `surprised`, `amused`, `suspense`, `serious`, `thoughtful`, `skeptical`, `empathetic`, `emphatic` |
+| `text` | yes, or `segments` | exactly what is spoken |
+| `segments` | no | parts of one turn with their own delivery, see below |
+| `emotion` | no | `neutral` (default), `warm`, `curious`, `excited`, `surprised`, `amused`, `suspense`, `serious`, `thoughtful`, `skeptical`, `empathetic`, `emphatic`, `whisper` |
 | `style` | no | extra delivery hint in English, for example `almost whispering` |
 | `gap` | no | seconds before this turn, -1.5 to 5, default 0.25; negative overlaps the previous turn |
 | `take` | no | raise it to re-record only this turn |
+
+## Segments
+
+Use segments when the delivery changes within a turn, for example a whispered ending or a slow build-up.
+
+```json
+{"speaker": "A", "emotion": "suspense", "segments": [
+  {"text": "We checked every record from that night."},
+  {"text": "And then we found something.", "style": "slowing down, lower", "gap": 0.4},
+  {"text": "One page was missing.", "emotion": "whisper", "gap": 0.6}
+]}
+```
+
+Each segment takes `text`, `emotion`, `style`, `take`, plus `gap` (pause before it, 0 to 3 s, default 0.12) and `volume` (-12 to 6 dB). `emotion`, `style` and `take` default to the values of the turn.
+
+`whisper` segments are checked after recording and repeated up to five times until they sound whispered. That is not guaranteed; listen to them.
+
+A segment is recorded on its own, so keep it a whole phrase. Single words tend to sound detached. To stress one word, say so in `style`, for example `stressing the word never`.
 
 ## Writing text for speech
 

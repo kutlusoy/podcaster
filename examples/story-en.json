@@ -1,0 +1,18 @@
+{
+  "title": "The Knocking in the Attic",
+  "language": "en",
+  "minutes": 1.2,
+  "hosts": {"A": "lena", "B": "jonas"},
+  "sources": [],
+  "turns": [
+    {"speaker": "A", "emotion": "warm", "text": "Snuggle up tight. Today we are telling you the story of Mia and the knocking in the attic."},
+    {"speaker": "B", "emotion": "suspense", "gap": 0.5, "text": "It was already dark, and outside the rain was drumming against the window. Mia was lying in bed when she heard it for the first time."},
+    {"speaker": "A", "emotion": "suspense", "gap": 0.6, "segments": [{"text": "Knock. Knock. Knock.", "style": "slow, each word on its own", "volume": -3}, {"text": "Right above her head.", "emotion": "whisper", "gap": 0.7}]},
+    {"speaker": "B", "emotion": "curious", "gap": 0.5, "text": "Mia grabbed her flashlight and Fred, her stuffed rabbit. Fred was not very brave, but everything is easier when there are two of you."},
+    {"speaker": "A", "emotion": "suspense", "text": "The stairs to the attic creaked with every step. One. Two. Three. At the top, she slowly pushed the door open."},
+    {"speaker": "B", "emotion": "suspense", "gap": 0.4, "segments": [{"text": "And there, behind the old wooden chest, two eyes were glowing."}, {"text": "Two big, round eyes.", "emotion": "whisper", "gap": 0.8}]},
+    {"speaker": "A", "emotion": "surprised", "gap": 0.9, "segments": [{"text": "Hoo hoo, it said."}, {"text": "It was a little owl!", "emotion": "excited", "gap": 0.4}, {"text": "It had sneaked inside to get out of the rain, and now it was pecking at the chest.", "emotion": "amused"}]},
+    {"speaker": "B", "emotion": "warm", "gap": 0.5, "text": "Mia carefully opened the skylight. When the rain stopped, the owl spread its wings and flew out into the night."},
+    {"speaker": "A", "emotion": "empathetic", "gap": 0.6, "segments": [{"text": "Ever since then, sometimes something taps very softly on Mia's window."}, {"text": "Sleep well, little owl.", "emotion": "whisper", "gap": 0.8}]}
+  ]
+}

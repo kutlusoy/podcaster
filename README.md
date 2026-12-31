@@ -11,6 +11,8 @@ brief + sources -> research -> script.json -> voices -> studio mix -> mp3
 
 Demos: English [audio](examples/demo-en.mp3) / [script](examples/demo-en.json), German [audio](examples/demo-de.mp3) / [script](examples/demo-de.json)
 
+A short story for children: English [audio](examples/story-en.mp3) / [script](examples/story-en.json), German [audio](examples/story-de.mp3) / [script](examples/story-de.json), Turkish [audio](examples/story-tr.mp3) / [script](examples/story-tr.json)
+
 ## Requirements
 
 - Python 3.10 to 3.12

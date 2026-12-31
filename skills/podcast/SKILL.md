@@ -32,6 +32,7 @@ It must sound like two people talking, not reading:
 - Mix turn lengths. Most turns have one to three sentences.
 - Set `emotion` where the moment calls for it: `curious` for questions, `suspense` before a reveal, then a longer `gap`. Do not change it for the sake of variety.
 - Use a small negative `gap` for quick interjections.
+- Shape important moments with `segments`: build up, pause, drop to `whisper` for a secret. Use it a few times per episode, not in every turn.
 - Introduce an open question early and resolve it later.
 - Never invent quotes, people or personal experiences.
 

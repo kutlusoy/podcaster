@@ -12,6 +12,7 @@
     {"speaker": "A", "emotion": "suspense", "gap": 0.6, "text": "Und genau da wird es spannend. In diesem weißen Licht steckt nämlich schon alles drin. Jede einzelne Farbe."},
     {"speaker": "A", "emotion": "emphatic", "text": "Die Luftmoleküle streuen das kurzwellige blaue Licht viel stärker als das rote. Deshalb kommt das Blau aus allen Richtungen bei uns an."},
     {"speaker": "B", "emotion": "surprised", "gap": 0.1, "text": "Moment. Dann ist das auch der Grund für die roten Sonnenuntergänge?"},
-    {"speaker": "A", "emotion": "warm", "text": "Ganz genau. Abends ist der Weg durch die Luft so lang, dass vom Blau kaum noch etwas direkt ankommt. Das meiste ist dann schon weggestreut, und übrig bleiben die warmen Rot- und Orangetöne."}
+    {"speaker": "A", "emotion": "warm", "text": "Ganz genau. Abends ist der Weg durch die Luft so lang, dass vom Blau kaum noch etwas direkt ankommt. Das meiste ist dann schon weggestreut, und übrig bleiben die warmen Rot- und Orangetöne."},
+    {"speaker": "A", "emotion": "suspense", "gap": 0.6, "segments": [{"text": "Aber jetzt kommt das Seltsame."}, {"text": "Auf dem Mars ist der Sonnenuntergang blau.", "emotion": "whisper", "gap": 0.5}]}
   ]
 }

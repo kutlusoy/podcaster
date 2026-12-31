@@ -12,6 +12,7 @@
     {"speaker": "A", "emotion": "suspense", "gap": 0.6, "text": "And this is where it gets interesting. Everything is already hidden inside that white light. Every single color."},
     {"speaker": "A", "emotion": "emphatic", "text": "The molecules in the air scatter short blue wavelengths far more strongly than red ones. So blue reaches your eyes from every direction."},
     {"speaker": "B", "emotion": "surprised", "gap": 0.1, "text": "Wait. Is that also why sunsets turn red?"},
-    {"speaker": "A", "emotion": "warm", "text": "Exactly. In the evening, the light travels so far through the air that hardly any blue makes it straight to you. Most of it has been scattered away, and what is left are those warm reds and oranges."}
+    {"speaker": "A", "emotion": "warm", "text": "Exactly. In the evening, the light travels so far through the air that hardly any blue makes it straight to you. Most of it has been scattered away, and what is left are those warm reds and oranges."},
+    {"speaker": "A", "emotion": "suspense", "gap": 0.6, "segments": [{"text": "But here is the strange part."}, {"text": "On Mars, the sunset is blue.", "emotion": "whisper", "gap": 0.5}]}
   ]
 }

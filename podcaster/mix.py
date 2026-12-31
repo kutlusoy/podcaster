@@ -6,6 +6,19 @@ import numpy as np
 import soundfile as sf
 
 
+def voiced_share(wave, rate):
+    """Share of audible frames with a pitch; close to 0 for real whispering."""
+    wave, rate = wave[::3], rate // 3
+    size, frames = int(rate * 0.04), []
+    for i in range(0, len(wave) - size, size):
+        frame = wave[i:i + size] - wave[i:i + size].mean()
+        if np.sqrt(np.mean(frame ** 2)) < 0.01:
+            continue
+        corr = np.correlate(frame, frame, "full")[size - 1:]
+        frames.append(corr[rate // 400:rate // 70].max() / corr[0] > 0.45)
+    return float(np.mean(frames)) if frames else 0.0
+
+
 def fade(wave, rate, seconds=0.012):
     n = min(int(rate * seconds), len(wave) // 2)
     if n:
