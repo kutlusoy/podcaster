@@ -1,0 +1,8 @@
+{
+  "lena": {"gender": "female", "role": "lead host", "voice": "A woman in her thirties, warm clear mid-range voice, neutral standard accent, relaxed studio delivery"},
+  "mira": {"gender": "female", "role": "curious co-host", "voice": "A young woman, bright lively voice, neutral standard accent, quick and attentive"},
+  "clara": {"gender": "female", "role": "expert", "voice": "A woman in her forties, lower calm voice, neutral standard accent, precise and unhurried"},
+  "jonas": {"gender": "male", "role": "lead host", "voice": "A man in his thirties, warm mid-range voice, neutral standard accent, relaxed studio delivery"},
+  "emil": {"gender": "male", "role": "curious co-host", "voice": "A young man, light energetic voice, neutral standard accent, open and inquisitive"},
+  "david": {"gender": "male", "role": "expert", "voice": "A man in his fifties, deep calm voice, neutral standard accent, thoughtful and measured"}
+}

@@ -1,0 +1,63 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+
+from podcaster import mix, script
+from podcaster.engine import DummyEngine
+from podcaster.render import render
+
+DEMO = Path(__file__).parent.parent / "examples" / "demo-de.json"
+
+
+class ScriptTest(unittest.TestCase):
+    def test_demo_is_valid(self):
+        self.assertGreater(script.estimate_minutes(script.load(DEMO)), 0.5)
+
+    def test_rejects_unknown_host_and_emotion(self):
+        data = json.loads(DEMO.read_text(encoding="utf-8"))
+        data["hosts"]["A"] = "nobody"
+        with self.assertRaises(script.ScriptError):
+            script.validate(data)
+        data["hosts"]["A"] = "lena"
+        data["turns"][0]["emotion"] = "angry"
+        with self.assertRaises(script.ScriptError):
+            script.validate(data)
+
+    def test_long_text_is_split_without_loss(self):
+        text = " ".join(["This is a sentence."] * 40)
+        parts = script.chunks(text)
+        self.assertGreater(len(parts), 1)
+        self.assertEqual(" ".join(parts), text)
+
+
+class AudioTest(unittest.TestCase):
+    def test_overlap_shortens_the_mix(self):
+        clip = np.full(1000, 0.1, dtype=np.float32)
+        self.assertEqual(len(mix.assemble([(clip, 0), (clip, -0.2)], 1000)), 1800)
+        self.assertEqual(len(mix.assemble([(clip, 0), (clip, 0.5)], 1000)), 2500)
+
+    def test_render_reuses_cache(self):
+        class Counting(DummyEngine):
+            calls = 0
+
+            def speak(self, *args, **kwargs):
+                self.calls += 1
+                return super().speak(*args, **kwargs)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            engine = Counting()
+            for _ in range(2):
+                seconds = render(script.load(DEMO), engine, tmp / "a.mp3", tmp / "voices", tmp / "cache", log=lambda _: None)
+            self.assertEqual(engine.calls, 2 + 8)
+            self.assertGreater(seconds, 10)
+            self.assertTrue((tmp / "a.mp3").stat().st_size > 0)
+            self.assertEqual(sf.info(tmp / "voices" / "lena-de.wav").samplerate, 48000)
+
+
+if __name__ == "__main__":
+    unittest.main()
