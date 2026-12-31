@@ -2,7 +2,7 @@ import json
 import re
 from pathlib import Path
 
-LANGUAGES = {"de": 140, "en": 155, "tr": 125}
+LANGUAGES = {"de": 140, "en": 155}
 
 EMOTIONS = {
     "neutral": "natural conversational tone",

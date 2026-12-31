@@ -1,6 +1,6 @@
 ---
 name: podcast
-description: Produce a studio-style podcast episode (German, English or Turkish) from a plot, source documents, a topic and a target length. Use when the user wants a podcast, an audio overview or a spoken discussion of documents.
+description: Produce a studio-style podcast episode (German or English) from a plot, source documents, a topic and a target length. Use when the user wants a podcast, an audio overview or a spoken discussion of documents.
 ---
 
 # Podcast production
@@ -9,7 +9,7 @@ The repository root is two directories above this file. Run all `python -m podca
 
 ## 1. Brief
 
-Collect: topic, plot or angle, source documents, target minutes, language (`de`, `en`, `tr`), number of hosts (default two). Ask only for what is missing and cannot be defaulted.
+Collect: topic, plot or angle, source documents, target minutes, language (`de`, `en`), number of hosts (default two). Ask only for what is missing and cannot be defaulted.
 
 ## 2. Research
 
@@ -20,7 +20,7 @@ Collect: topic, plot or angle, source documents, target minutes, language (`de`,
 
 ## 3. Outline
 
-Plan the arc before writing: hook, context, two to five segments with a turning point each, recap, sign-off. Assign roughly 140 (de), 155 (en) or 125 (tr) words per minute.
+Plan the arc before writing: hook, context, two to five segments with a turning point each, recap, sign-off. Assign roughly 140 (de), 155 (en) words per minute.
 
 ## 4. Script
 

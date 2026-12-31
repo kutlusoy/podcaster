@@ -4,7 +4,7 @@ One UTF-8 JSON file per episode. Example: [`examples/demo-en.json`](../examples/
 
 | Field | Required | Meaning |
 |---|---|---|
-| `language` | yes | `de`, `en` or `tr` |
+| `language` | yes | `de` or `en` |
 | `hosts` | yes | speaker label to host name, see `python -m podcaster hosts` |
 | `turns` | yes | list of spoken turns in playback order |
 | `title` | no | episode title |

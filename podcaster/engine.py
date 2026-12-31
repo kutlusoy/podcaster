@@ -10,7 +10,6 @@ MODEL_ID = "openbmb/VoxCPM2"
 CALIBRATION = {
     "de": "Schön, dass du dabei bist. Heute schauen wir uns gemeinsam an, was wirklich hinter diesem Thema steckt.",
     "en": "It is great to have you with us. Today we are going to look at what is really behind this topic.",
-    "tr": "Aramızda olmanız çok güzel. Bugün bu konunun arkasında gerçekte ne olduğuna birlikte bakacağız.",
 }
 
 
