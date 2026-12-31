@@ -98,7 +98,9 @@ Profiles live in [`podcaster/profiles.json`](podcaster/profiles.json) and can be
 
 Three female (`lena`, `mira`, `clara`) and three male (`jonas`, `emil`, `david`). Their voices are generated from the descriptions in [`podcaster/hosts.json`](podcaster/hosts.json), not cloned from real people.
 
-The first use of a host saves a reference clip in `voices/`. Keep these files: they make a host sound the same in every episode. If you dislike a voice, try `audition en lena --take 1`.
+A reference clip fixes how a host sounds. Approved clips are shipped in [`podcaster/voices/`](podcaster/voices), with their description, seed and measured values in `hosts.json`. A clip of the same name in `voices/` replaces the shipped one. For hosts without a shipped clip, one is created in `voices/` on first use; try `audition en lena --take 1` for another variant.
+
+Shipped so far: `jonas` (English).
 
 ## Limits
 

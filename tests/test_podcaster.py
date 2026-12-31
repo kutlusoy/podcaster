@@ -8,7 +8,7 @@ import soundfile as sf
 
 from unittest import mock
 
-from podcaster import backends, mix, script
+from podcaster import backends, mix, script, voices
 from podcaster.engine import DummyEngine
 from podcaster.render import render
 
@@ -43,6 +43,24 @@ class ScriptTest(unittest.TestCase):
         parts = script.chunks(text)
         self.assertGreater(len(parts), 1)
         self.assertEqual(" ".join(parts), text)
+
+
+class VoiceTest(unittest.TestCase):
+    def test_shipped_clips_are_clean_and_documented(self):
+        clips = sorted(voices.SHIPPED.glob("*.wav"))
+        self.assertTrue(clips)
+        for clip in clips:
+            host, language = clip.stem.split("-")
+            self.assertIn(language, script.HOSTS[host]["references"])
+            wave, rate = sf.read(clip, dtype="float32")
+            self.assertLess(mix.noise_floor(wave, rate), voices.MAX_FLOOR, clip.name)
+
+    def test_local_clip_wins_over_shipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(voices.reference(None, "jonas", "en", tmp).parent, voices.SHIPPED)
+            local = Path(tmp) / "jonas-en.wav"
+            local.write_bytes(b"x")
+            self.assertEqual(voices.reference(None, "jonas", "en", tmp), local)
 
 
 class ProfileTest(unittest.TestCase):
@@ -86,7 +104,7 @@ class AudioTest(unittest.TestCase):
             engine = Counting()
             for _ in range(2):
                 seconds = render(script.load(DEMO), engine, tmp / "a.mp3", tmp / "voices", tmp / "cache", log=lambda _: None)
-            self.assertEqual(engine.calls, 2 * 4 + 10 + 4)  # tones never pass the noise check
+            self.assertEqual(engine.calls, 4 + 10 + 4)  # lena is designed, jonas is shipped
             self.assertGreater(seconds, 10)
             self.assertTrue((tmp / "a.mp3").stat().st_size > 0)
             self.assertEqual(sf.info(tmp / "voices" / "lena-en.wav").samplerate, 48000)
