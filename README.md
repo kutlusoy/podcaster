@@ -17,7 +17,7 @@ A short story for children: English [audio](examples/story-en.mp3) / [script](ex
 
 - Python 3.10 to 3.12
 - ffmpeg
-- NVIDIA GPU with about 8 GB of memory, local or rented. A CPU works with `--device cpu` but is much slower
+- one of the configurations below; a GPU is strongly recommended
 
 ## Setup
 
@@ -29,6 +29,29 @@ pip install -r requirements-voice.txt
 ```
 
 The voice model [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache 2.0) is downloaded from Hugging Face on first use. No weights are stored in this repository.
+
+## Configurations
+
+| Name | Hardware | Setup |
+|---|---|---|
+| `torch-cuda` | NVIDIA GPU, about 8 GB | `pip install -r requirements-voice.txt` |
+| `torch-mps` | Apple Silicon | same |
+| `torch-cpu` | any | same |
+| `cpp-metal` | Apple Silicon | `scripts/setup_cpp.sh metal` |
+| `cpp-cuda` | NVIDIA GPU | `scripts/setup_cpp.sh cuda` |
+| `cpp-vulkan` | GPU with Vulkan SDK | `scripts/setup_cpp.sh vulkan` |
+| `cpp-cpu` | any | `scripts/setup_cpp.sh cpu` |
+
+The `cpp` runtime is [llama.cpp-omni](https://github.com/tc-mb/llama.cpp-omni) (MIT, third party) with [quantized weights](https://huggingface.co/DennisHuang648/VoxCPM2-GGUF). It needs git, cmake, curl, a C++ compiler and only `pip install -r requirements.txt`. Weights are about 3.5 GB.
+
+```bash
+python -m podcaster doctor
+python -m podcaster doctor --bench
+```
+
+`doctor` shows what the machine can run. `--bench` times every installed configuration, and `--backend auto` (default) then uses the fastest. `--quality draft|standard|high` trades speed for quality.
+
+Tested so far: `torch-cpu` and `cpp-cpu` on Linux. `torch-cpu` was as fast or faster there. All GPU configurations are untested.
 
 ## Use with an agent
 

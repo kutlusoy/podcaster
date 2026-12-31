@@ -1,13 +1,20 @@
 import argparse
+import json
 import sys
 
-from . import script
+from . import backends, script
+
+QUALITY = {"draft": 6, "standard": 10, "high": 16}
 
 
 def _engine(args):
-    from .engine import DummyEngine, VoxCPMEngine
+    from .engine import DummyEngine, create
 
-    return DummyEngine() if args.dummy else VoxCPMEngine(args.device, args.steps)
+    if args.dummy:
+        return DummyEngine()
+    config = backends.resolve(args.backend)
+    print(f"backend: {config}", file=sys.stderr)
+    return create(config, QUALITY[args.quality], args.device)
 
 
 def _parser():
@@ -16,10 +23,14 @@ def _parser():
     sub.add_parser("hosts", help="list available hosts and emotions")
     check = sub.add_parser("check", help="validate a script and estimate its length")
     check.add_argument("script")
+    doctor = sub.add_parser("doctor", help="show what this machine can run")
+    doctor.add_argument("--json", action="store_true")
+    doctor.add_argument("--bench", action="store_true", help="time every installed configuration")
 
     engine = argparse.ArgumentParser(add_help=False)
-    engine.add_argument("--device", help="cuda, cuda:1, cpu (default: auto)")
-    engine.add_argument("--steps", type=int, default=10, help="inference steps, more is slower")
+    engine.add_argument("--backend", default="auto", choices=["auto", *backends.CONFIGS])
+    engine.add_argument("--quality", default="standard", choices=list(QUALITY), help="higher is slower")
+    engine.add_argument("--device", help="torch device override, for example cuda:1")
     engine.add_argument("--voices", default="voices", help="directory for host reference clips")
     engine.add_argument("--dummy", action="store_true", help="tones instead of speech")
 
@@ -41,6 +52,21 @@ def main(argv=None):
             for name, host in script.HOSTS.items():
                 print(f"{name:8}{host['gender']:8}{host['role']}")
             print("emotions:", ", ".join(script.EMOTIONS))
+        elif args.command == "doctor":
+            if args.bench:
+                from .engine import create
+
+                backends.benchmark(create, log=lambda line: print(line, file=sys.stderr))
+            report = backends.survey()
+            if args.json:
+                print(json.dumps(report, indent=2))
+            else:
+                print("ffmpeg:", "found" if report["ffmpeg"] else "missing")
+                for config in report["configs"]:
+                    state = "ready" if config["ready"] else "setup: " + config["setup"][0]
+                    speed = report["seconds_per_audio_second"].get(config["name"], "")
+                    print(f"{config['name']:12}{state}  {speed}")
+                print("auto uses:", report["use"] or f"nothing yet, suggested: {report['suggest']}")
         elif args.command == "check":
             data = script.load(args.script)
             minutes = script.estimate_minutes(data)

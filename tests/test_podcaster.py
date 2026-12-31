@@ -6,7 +6,9 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from podcaster import mix, script
+from unittest import mock
+
+from podcaster import backends, mix, script
 from podcaster.engine import DummyEngine
 from podcaster.render import render
 
@@ -71,6 +73,28 @@ class AudioTest(unittest.TestCase):
             self.assertGreater(seconds, 10)
             self.assertTrue((tmp / "a.mp3").stat().st_size > 0)
             self.assertEqual(sf.info(tmp / "voices" / "lena-en.wav").samplerate, 48000)
+
+
+class BackendTest(unittest.TestCase):
+    MAC = {"system": "Darwin", "machine": "arm64", "cpus": 10, "apple_gpu": True, "nvidia_gpu": False, "vulkan": False}
+
+    def survey(self, measured=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            results = Path(tmp) / "r.json"
+            if measured:
+                results.write_text(json.dumps(measured))
+            with mock.patch.object(backends, "hardware", lambda: self.MAC), \
+                    mock.patch.object(backends, "RESULTS", results), \
+                    mock.patch.object(backends, "cpp_binary", lambda device: Path("bin")), \
+                    mock.patch.object(backends, "cpp_models", lambda: ("a", "b")), \
+                    mock.patch("importlib.util.find_spec", lambda name: True):
+                return backends.survey()
+
+    def test_mac_prefers_metal_until_measured(self):
+        report = self.survey()
+        self.assertEqual(report["use"], "cpp-metal")
+        self.assertNotIn("torch-cuda", [c["name"] for c in report["configs"]])
+        self.assertEqual(self.survey({"cpp-metal": 3.0, "torch-mps": 2.0})["use"], "torch-mps")
 
 
 if __name__ == "__main__":

@@ -40,17 +40,23 @@ Then run `python -m podcaster check output/<name>.json` and adjust until the len
 
 ## 5. Render
 
-Setup once (Python 3.10 to 3.12, NVIDIA GPU with about 8 GB, ffmpeg):
+Pick the configuration for this machine yourself (Python 3.10 to 3.12, ffmpeg):
 
 ```bash
-python -m venv .venv && . .venv/bin/activate && pip install -r requirements-voice.txt
+python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+python -m podcaster doctor --json
 ```
+
+- `use` is set: render, `--backend auto` takes it.
+- `use` is empty: run the setup command of the `suggest` entry. It downloads several GB and, for `cpp`, builds third-party code, so tell the user first.
+- Several entries are ready, or a long episode is planned: run `python -m podcaster doctor --bench` once, then estimate the render time from the result and tell the user.
+- A configuration fails: try the next one in `configs`.
 
 ```bash
 python -m podcaster render output/<name>.json -o output/<name>.mp3
 ```
 
-If there is no suitable GPU or the model cannot be downloaded, deliver the finished script and say that no audio was produced. `--dummy` only tests timing with tones and is never a deliverable.
+If no configuration can be installed or the model cannot be downloaded, deliver the finished script and say that no audio was produced. `--dummy` only tests timing with tones and is never a deliverable.
 
 ## 6. Revise
 
