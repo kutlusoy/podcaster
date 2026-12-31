@@ -1,0 +1,7 @@
+{
+  "name": "podcaster",
+  "version": "0.1.0",
+  "description": "Researched, studio-style podcast episodes in German and English",
+  "author": {"name": "kutlusoy"},
+  "skills": "./skills/"
+}

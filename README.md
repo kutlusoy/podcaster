@@ -55,16 +55,15 @@ Tested so far: `torch-cpu` and `cpp-cpu` on Linux. `torch-cpu` was as fast or fa
 
 ## Use with an agent
 
-As a plugin:
+| You use | How |
+|---|---|
+| an agent with a terminal | give it the repository URL and your brief, it follows [`AGENTS.md`](AGENTS.md) |
+| Codex CLI | `codex plugin marketplace add kutlusoy/podcaster`, then `codex plugin add podcaster@podcaster` |
+| Gemini CLI | `gemini extensions install https://github.com/kutlusoy/podcaster` |
+| an agent with slash command plugins | `/plugin marketplace add kutlusoy/podcaster`, then `/plugin install podcaster@podcaster` |
+| any app that speaks MCP | add the server, see [integrations](docs/integrations.md) |
 
-```
-/plugin marketplace add kutlusoy/podcaster
-/plugin install podcaster@podcaster
-```
-
-With any other agent that has a terminal, give it the repository URL and your brief. It follows [`AGENTS.md`](AGENTS.md).
-
-A chat model without a terminal can only write the script ([format](docs/script-format.md)). Render it yourself.
+A chat model without a terminal or MCP can only write the script ([format](docs/script-format.md)). Render it yourself.
 
 ## Command line
 
