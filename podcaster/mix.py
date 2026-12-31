@@ -19,6 +19,14 @@ def voiced_share(wave, rate):
     return float(np.mean(frames)) if frames else 0.0
 
 
+def noise_floor(wave, rate):
+    """Level of the quietest moments relative to speech, in dB. Lower is cleaner."""
+    size = rate // 50
+    frames = wave[:len(wave) // size * size].reshape(-1, size)
+    level = 20 * np.log10(np.sqrt(np.mean(frames ** 2, axis=1)) + 1e-9)
+    return float(np.percentile(level, 8) - np.percentile(level, 90))
+
+
 def fade(wave, rate, seconds=0.012):
     n = min(int(rate * seconds), len(wave) // 2)
     if n:

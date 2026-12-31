@@ -86,7 +86,7 @@ class AudioTest(unittest.TestCase):
             engine = Counting()
             for _ in range(2):
                 seconds = render(script.load(DEMO), engine, tmp / "a.mp3", tmp / "voices", tmp / "cache", log=lambda _: None)
-            self.assertEqual(engine.calls, 2 + 10 + 4)
+            self.assertEqual(engine.calls, 2 * 4 + 10 + 4)  # tones never pass the noise check
             self.assertGreater(seconds, 10)
             self.assertTrue((tmp / "a.mp3").stat().st_size > 0)
             self.assertEqual(sf.info(tmp / "voices" / "lena-en.wav").samplerate, 48000)
