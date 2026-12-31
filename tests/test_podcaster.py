@@ -51,6 +51,7 @@ class VoiceTest(unittest.TestCase):
         self.assertTrue(clips)
         documented = {f"{host}-{language}" for host, info in script.HOSTS.items() for language in info.get("references", {})}
         self.assertEqual(documented, {clip.stem for clip in clips})
+        self.assertEqual(documented, {f"{host}-{language}" for host in script.HOSTS for language in script.LANGUAGES})
         for clip in clips:
             host, language = clip.stem.split("-")
             self.assertIn(language, script.HOSTS[host]["references"])
