@@ -105,9 +105,9 @@ Shipped so far:
 | Host | Character | Languages |
 |---|---|---|
 | `jonas` | bass baritone, lead host | en, de |
-| `noah` | baritone to tenor, storytelling | en |
-| `lena` | calm and warm, lead host | en |
-| `emma` | brighter, suspense and curiosity | en |
+| `noah` | baritone to tenor, storytelling | en, de |
+| `lena` | calm and warm, lead host | en, de |
+| `emma` | brighter, suspense and curiosity | en, de |
 
 ## Limits
 

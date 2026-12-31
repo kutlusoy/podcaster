@@ -49,6 +49,8 @@ class VoiceTest(unittest.TestCase):
     def test_shipped_clips_are_clean_and_documented(self):
         clips = sorted(voices.SHIPPED.glob("*.wav"))
         self.assertTrue(clips)
+        documented = {f"{host}-{language}" for host, info in script.HOSTS.items() for language in info.get("references", {})}
+        self.assertEqual(documented, {clip.stem for clip in clips})
         for clip in clips:
             host, language = clip.stem.split("-")
             self.assertIn(language, script.HOSTS[host]["references"])
