@@ -17,13 +17,25 @@ def plausible(wave, rate, text):
     return words < 4 or 0.18 <= len(wave) / rate / words <= 1.1
 
 
-def record(engine, text, style, seed, reference, whisper):
+RISE = 1.0  # semitones; above this a German statement sounds like a question
+
+
+def is_statement(text):
+    return text.rstrip(' "“”»«\'').endswith((".", "!"))
+
+
+def record(engine, text, style, seed, reference, whisper, falling=False):
     if not whisper:
+        best, score = None, None
         for attempt in range(TRIES):
             wave = engine.speak(text, style, seed + attempt, reference)
-            if plausible(wave, engine.sample_rate, text):
+            rise = mix.end_slope(wave, engine.sample_rate) if falling else 0.0
+            rank = (not plausible(wave, engine.sample_rate, text), max(rise, RISE))
+            if score is None or rank < score:
+                best, score = wave, rank
+            if score == (False, RISE):
                 break
-        return wave
+        return best
     # The model does not always obey, so keep the most whispered of a few tries.
     best, score = None, 2.0
     for attempt in range(WHISPER_TRIES):
@@ -52,15 +64,17 @@ def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=pri
             take = int(segment.get("take", 0))
             volume = 10 ** (segment.get("volume", 0) / 20)
             for text in script.chunks(segment["text"]):
+                falling = data["language"] == "de" and is_statement(text)
+                delivery = f"{style}, the sentence ends with falling pitch" if falling else style
                 key = hashlib.sha256()
-                for item in (engine.name, text, style, take):
+                for item in (engine.name, text, delivery, take):
                     key.update(f"{item}\0".encode())
                 key.update(refs[host].read_bytes())
                 path = cache / f"{key.hexdigest()[:24]}.wav"
                 if not path.exists():
                     seed = int(hashlib.sha256(text.encode()).hexdigest()[:6], 16) + take
                     whisper = segment.get("emotion") == "whisper"
-                    wave = record(engine, text, style, seed, refs[host], whisper)
+                    wave = record(engine, text, delivery, seed, refs[host], whisper, falling)
                     sf.write(path, wave, rate, subtype="FLOAT")
                 wave = sf.read(path, dtype="float32")[0]
                 parts.append(mix.fade(wave, rate) * np.float32(volume))

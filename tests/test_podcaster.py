@@ -86,6 +86,14 @@ class AudioTest(unittest.TestCase):
         self.assertEqual(len(mix.assemble([(clip, 0, "a"), (clip, -0.2, "b")], 1000)), 1800)
         self.assertEqual(len(mix.assemble([(clip, 0, "a"), (clip, 0.5, "b")], 1000)), 2500)
 
+    def test_end_slope_tells_rising_from_falling(self):
+        rate = 48000
+        t = np.arange(rate) / rate
+        for end, check in ((150, self.assertGreater), (90, self.assertLess)):
+            pitch = np.where(t < 0.85, 120, end)
+            wave = (0.2 * np.sin(2 * np.pi * np.cumsum(pitch) / rate)).astype(np.float32)
+            check(mix.end_slope(wave, rate), 1 if end > 120 else -1)
+
     def test_dynamics_survive_leveling(self):
         loud, quiet = (np.full(1000, v, dtype=np.float32) for v in (0.2, 0.05))
         out = mix.assemble([(loud, 0, "a"), (quiet, 0, "a")], 1000)

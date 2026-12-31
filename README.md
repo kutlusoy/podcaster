@@ -100,7 +100,7 @@ Three female (`lena`, `mira`, `clara`) and four male (`jonas`, `noah`, `emil`, `
 
 A reference clip fixes how a host sounds. Approved clips are shipped in [`podcaster/voices/`](podcaster/voices), with their description, seed and measured values in `hosts.json`. A clip of the same name in `voices/` replaces the shipped one. For hosts without a shipped clip, one is created in `voices/` on first use; try `audition en lena --take 1` for another variant.
 
-Shipped so far, in English: `jonas` (bass baritone, lead host) and `noah` (baritone to tenor, storytelling).
+Shipped so far: `jonas` (English and German, lead host) and `noah` (English, storytelling).
 
 ## Limits
 

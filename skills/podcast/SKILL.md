@@ -51,6 +51,8 @@ For conversational profiles (`podcast`, `interview`, `debate`) it must sound lik
 - Introduce an open question early and resolve it later.
 - Never invent quotes, people or personal experiences.
 
+In German, punctuate precisely: `?` only for real questions, `.` for statements, commas where a speaker would pause.
+
 Then run `python -m podcaster check output/<name>.json` and adjust until the length fits and the profile warnings are resolved or deliberately accepted.
 
 ## 6. Render
