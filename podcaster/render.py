@@ -1,4 +1,5 @@
 import hashlib
+import time
 from pathlib import Path
 
 import numpy as np
@@ -48,12 +49,17 @@ def record(engine, text, style, seed, reference, whisper, falling=False):
     return best
 
 
-def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=print, part=None):
+class Unfinished(Exception):
+    """The time budget ran out. Running again continues from the cache."""
+
+
+def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=print, part=None, budget=None):
     """With part=(i, n) only every n-th turn is recorded into the cache, without mixing."""
     rate = engine.sample_rate
     cache = Path(cache_dir)
     cache.mkdir(parents=True, exist_ok=True)
     refs, clips = {}, []
+    deadline = None if budget is None else time.monotonic() + budget
     for i, turn in enumerate(data["turns"], 1):
         if part and (i - 1) % part[1] != part[0] - 1:
             continue
@@ -79,6 +85,8 @@ def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=pri
                     whisper = segment.get("emotion") == "whisper"
                     wave = record(engine, text, delivery, seed, refs[host], whisper, falling)
                     sf.write(path, wave, rate, subtype="FLOAT")
+                    if deadline is not None and time.monotonic() > deadline:
+                        raise Unfinished(f"{i - 1} of {len(data['turns'])} turns done, run the same command again")
                 wave = sf.read(path, dtype="float32")[0]
                 parts.append(mix.fade(wave, rate) * np.float32(volume))
         clips.append((np.concatenate(parts), script.gap_of(data, turn), host))

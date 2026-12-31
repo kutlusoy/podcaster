@@ -32,6 +32,8 @@ def _parser():
     profiles.add_argument("name", nargs="?", choices=list(script.PROFILES))
     check = sub.add_parser("check", help="validate a script and estimate its length")
     check.add_argument("script")
+    preflight = sub.add_parser("preflight", help="can this machine or container record, and how")
+    preflight.add_argument("--json", action="store_true")
     doctor = sub.add_parser("doctor", help="show what this machine can run")
     doctor.add_argument("--json", action="store_true")
     doctor.add_argument("--bench", action="store_true", help="time every installed configuration")
@@ -46,6 +48,7 @@ def _parser():
     render = sub.add_parser("render", parents=[engine], help="create the audio file")
     render.add_argument("script")
     render.add_argument("-o", "--output", default="output/episode.mp3")
+    render.add_argument("--budget", type=float, help="seconds; stop with exit code 3 and continue on the next run")
     render.add_argument("--part", type=_part, help="i/n: only record every n-th turn, for parallel jobs")
 
     audition = sub.add_parser("audition", parents=[engine], help="create host voice samples")
@@ -68,6 +71,21 @@ def main(argv=None):
             else:
                 for name, profile in script.PROFILES.items():
                     print(f"{name:14}{profile['use_when']}")
+        elif args.command == "preflight":
+            from .preflight import check
+
+            report = check()
+            if args.json:
+                print(json.dumps(report, indent=2))
+            elif report["installed"]:
+                print(f"ready: {report['installed']}")
+            elif report["can_record"]:
+                print("this machine can record, set up with:", *report["setup"], sep="\n  ")
+            else:
+                for runtime, reasons in report["reasons"].items():
+                    print(f"{runtime}: {'; '.join(reasons)}")
+                print("cannot record here, use the remote mode (docs/remote.md)")
+            return 0 if report["can_record"] else 2
         elif args.command == "doctor":
             if args.bench:
                 from .engine import create
@@ -104,11 +122,15 @@ def main(argv=None):
                 print(reference(engine, host, args.language, voice_dir, args.take))
         else:
             data = script.load(args.script)
-            from .render import render
+            from .render import Unfinished, render
 
             # Dummy tones must never end up as real host references.
             voice_dir = args.voices + "-dummy" if args.dummy else args.voices
-            seconds = render(data, _engine(args), args.output, voice_dir, part=args.part)
+            try:
+                seconds = render(data, _engine(args), args.output, voice_dir, part=args.part, budget=args.budget)
+            except Unfinished as exc:
+                print(exc)
+                return 3
             if args.part:
                 print(f"part {args.part[0]}/{args.part[1]} recorded")
             else:

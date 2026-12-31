@@ -9,9 +9,9 @@ import soundfile as sf
 
 from unittest import mock
 
-from podcaster import backends, mix, script, server, voices
+from podcaster import backends, mix, preflight, script, server, voices
 from podcaster.engine import DummyEngine
-from podcaster.render import render
+from podcaster.render import Unfinished, render
 
 DEMO = Path(__file__).parent.parent / "examples" / "demo-en.json"
 
@@ -189,6 +189,28 @@ class RemoteTest(unittest.TestCase):
             self.assertEqual(episodes[0]["name"], "a")
             with self.assertRaises(ValueError):
                 plan(["../a.json"], 1)
+
+
+    def test_budget_resumes_from_the_cache(self):
+        demo = json.loads(DEMO.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for runs in range(1, 100):
+                try:
+                    render(demo, DummyEngine(), tmp / "x.mp3", tmp / "v", tmp / "c", log=lambda _: None, budget=0)
+                    break
+                except Unfinished:
+                    pass
+            self.assertGreater(runs, 2)
+            self.assertTrue((tmp / "x.mp3").exists())
+
+    def test_preflight_picks_what_fits(self):
+        facts = {"ram_gb": 8.3, "disk_gb": 20, "ffmpeg": True, "python": (3, 12), "missing_tools": [],
+                 "blocked": {}, "packages": True}
+        self.assertTrue(preflight.problems("torch", facts))
+        self.assertEqual(preflight.problems("cpp", facts), [])
+        facts["blocked"] = {"cpp": ["https://huggingface.co/x"]}
+        self.assertIn("cannot reach", preflight.problems("cpp", facts)[0])
 
 
 if __name__ == "__main__":
