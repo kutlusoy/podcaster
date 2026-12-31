@@ -75,6 +75,10 @@ python -m podcaster render output/<name>.json -o output/<name>.mp3
 
 If no configuration can be installed or the model cannot be downloaded, deliver the finished script and say that no audio was produced. `--dummy` only tests timing with tones and is never a deliverable.
 
+## Remote mode
+
+When the user asks for remote recording, or nothing can be installed where you run but you can push to their repository: commit the checked script as `episodes/<name>.json` and push. The workflow records it, see [`docs/remote.md`](../../docs/remote.md). Tell the user about the points under "Before you use it" first.
+
 ## 7. Revise
 
 To fix one line, edit its text or raise its `take` and render again. Unchanged turns come from the cache.

@@ -1,4 +1,5 @@
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -162,6 +163,32 @@ class ServerTest(unittest.TestCase):
         demo = json.loads(DEMO.read_text(encoding="utf-8"))
         result = self.call("tools/call", name="render", arguments={"name": "../x", "script": demo})["result"]
         self.assertTrue(result["isError"])
+
+
+
+class RemoteTest(unittest.TestCase):
+    def test_parts_fill_the_same_cache_as_one_run(self):
+        demo = json.loads(DEMO.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for i in (1, 2, 3):
+                render(demo, DummyEngine(), tmp / "x.mp3", tmp / "voices", tmp / "cache", log=lambda _: None, part=(i, 3))
+            self.assertFalse((tmp / "x.mp3").exists())
+            engine = DummyEngine()
+            engine.speak = mock.Mock(side_effect=AssertionError("everything should be cached"))
+            render(demo, engine, tmp / "x.mp3", tmp / "voices", tmp / "cache", log=lambda _: None)
+            self.assertTrue((tmp / "x.mp3").exists())
+
+    def test_plan(self):
+        sys.path.insert(0, str(DEMO.parent.parent / "scripts"))
+        from plan_episodes import plan
+
+        with mock.patch("podcaster.script.load", return_value={"turns": [1, 2, 3]}):
+            episodes, work = plan(["episodes/a.json"], 10)
+            self.assertEqual([w["part"] for w in work], ["1/3", "2/3", "3/3"])
+            self.assertEqual(episodes[0]["name"], "a")
+            with self.assertRaises(ValueError):
+                plan(["../a.json"], 1)
 
 
 if __name__ == "__main__":

@@ -48,12 +48,15 @@ def record(engine, text, style, seed, reference, whisper, falling=False):
     return best
 
 
-def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=print):
+def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=print, part=None):
+    """With part=(i, n) only every n-th turn is recorded into the cache, without mixing."""
     rate = engine.sample_rate
     cache = Path(cache_dir)
     cache.mkdir(parents=True, exist_ok=True)
     refs, clips = {}, []
     for i, turn in enumerate(data["turns"], 1):
+        if part and (i - 1) % part[1] != part[0] - 1:
+            continue
         host = data["hosts"][turn["speaker"]]
         if host not in refs:
             refs[host] = voices.reference(engine, host, data["language"], voice_dir)
@@ -80,6 +83,8 @@ def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=pri
                 parts.append(mix.fade(wave, rate) * np.float32(volume))
         clips.append((np.concatenate(parts), script.gap_of(data, turn), host))
         log(f"[{i}/{len(data['turns'])}] {host}")
+    if part:
+        return None
     audio = mix.assemble(clips, rate)
     mix.export(audio, rate, output)
     return len(audio) / rate

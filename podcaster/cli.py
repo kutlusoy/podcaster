@@ -17,6 +17,13 @@ def _engine(args):
     return create(config, QUALITY[args.quality], args.device)
 
 
+def _part(value):
+    i, _, n = value.partition("/")
+    if not (i.isdigit() and n.isdigit() and 1 <= int(i) <= int(n)):
+        raise argparse.ArgumentTypeError("expected i/n with 1 <= i <= n")
+    return int(i), int(n)
+
+
 def _parser():
     parser = argparse.ArgumentParser(prog="podcaster")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -39,6 +46,7 @@ def _parser():
     render = sub.add_parser("render", parents=[engine], help="create the audio file")
     render.add_argument("script")
     render.add_argument("-o", "--output", default="output/episode.mp3")
+    render.add_argument("--part", type=_part, help="i/n: only record every n-th turn, for parallel jobs")
 
     audition = sub.add_parser("audition", parents=[engine], help="create host voice samples")
     audition.add_argument("language", choices=list(script.LANGUAGES))
@@ -100,8 +108,11 @@ def main(argv=None):
 
             # Dummy tones must never end up as real host references.
             voice_dir = args.voices + "-dummy" if args.dummy else args.voices
-            seconds = render(data, _engine(args), args.output, voice_dir)
-            print(f"{args.output}: {seconds / 60:.1f} minutes")
+            seconds = render(data, _engine(args), args.output, voice_dir, part=args.part)
+            if args.part:
+                print(f"part {args.part[0]}/{args.part[1]} recorded")
+            else:
+                print(f"{args.output}: {seconds / 60:.1f} minutes")
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

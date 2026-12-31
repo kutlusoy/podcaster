@@ -1,0 +1,19 @@
+# Remote mode
+
+GitHub Actions records the episode, nothing has to be installed on your machine.
+
+1. An agent or you write the script as `episodes/<name>.json` ([format](script-format.md)). Use letters, digits, `-` and `_` in the name.
+2. Commit and push. The workflow `episode` starts for every added or changed script. It can also be started by hand in the Actions tab.
+3. Download the artifact `episode-<name>` from the finished run, or:
+
+```bash
+gh run download --name episode-<name>
+```
+
+The turns are recorded in parallel jobs, ten by default. Recording runs on CPU and takes several times the length of the audio, divided by the number of jobs, plus a few minutes of setup per job. The model is downloaded once and then comes from the Actions cache.
+
+## Before you use it
+
+- In a public repository, scripts are visible to everyone and artifacts to every signed-in user. Use your own private copy for private episodes, its free minutes are limited.
+- GitHub's [terms for Actions](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features) restrict GitHub-hosted runners to work related to the software project of the repository. Producing episodes of your own may fall outside that, and GitHub can then limit the account.
+- A job may run for at most 6 hours. For long episodes keep the number of jobs high.

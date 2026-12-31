@@ -66,6 +66,15 @@ Tested so far: `torch-cpu` and `cpp-cpu` on Linux. `torch-cpu` was as fast or fa
 
 A chat model without a terminal or MCP can only write the script ([format](docs/script-format.md)). Render it yourself.
 
+## Local or remote
+
+| Mode | Recorded on | Result |
+|---|---|---|
+| local | your machine or the agent's container | `output/<name>.mp3` |
+| remote | GitHub Actions | artifact `episode-<name>` of the workflow run |
+
+For the remote mode, commit a script as `episodes/<name>.json` and push, or start the workflow `episode` in the Actions tab. See [remote mode](docs/remote.md).
+
 ## Command line
 
 ```bash
