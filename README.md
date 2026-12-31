@@ -96,18 +96,23 @@ Profiles live in [`podcaster/profiles.json`](podcaster/profiles.json) and can be
 
 ## Hosts
 
-Four female (`lena`, `emma`, `mira`, `clara`) and four male (`jonas`, `noah`, `emil`, `david`). Their voices are generated from the descriptions in [`podcaster/hosts.json`](podcaster/hosts.json), not cloned from real people.
+Five female (`lena`, `emma`, `mira`, `clara`, `sofia`) and four male (`jonas`, `noah`, `emil`, `david`). Their voices are generated from the descriptions in [`podcaster/hosts.json`](podcaster/hosts.json), not cloned from real people.
 
-A reference clip fixes how a host sounds. Approved clips are shipped in [`podcaster/voices/`](podcaster/voices), with their description, seed and measured values in `hosts.json`. A clip of the same name in `voices/` replaces the shipped one. For hosts without a shipped clip, one is created in `voices/` on first use; try `audition en lena --take 1` for another variant.
+A reference clip fixes how a host sounds. Approved clips are shipped in [`podcaster/voices/`](podcaster/voices), with their description, seed and measured values in `hosts.json`. A clip of the same name in `voices/` replaces the shipped one. To try another variant of a voice, run `audition en lena --take 1`.
 
-Shipped so far:
+All hosts ship in both languages:
 
 | Host | Character | Languages |
 |---|---|---|
 | `jonas` | bass baritone, lead host | en, de |
-| `noah` | baritone to tenor, storytelling | en |
-| `lena` | calm and warm, lead host | en |
-| `emma` | brighter, suspense and curiosity | en |
+| `noah` | baritone to tenor, storytelling | en, de |
+| `lena` | calm and warm, lead host | en, de |
+| `emma` | brighter, suspense and curiosity | en, de |
+| `mira` | young and bright, curious co-host | en, de |
+| `clara` | calm, measured expert | en, de |
+| `sofia` | clear, engaged expert | en, de |
+| `emil` | young curious co-host | en, de |
+| `david` | deep, adventure storytelling | en, de |
 
 ## Limits
 

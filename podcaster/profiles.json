@@ -75,6 +75,7 @@
     "turn_words": [8, 50], "markers": [0, 0.15],
     "rules": [
       "Narrate in scenes with sounds, images and direct speech.",
+      "For adventure stories prefer david as narrator.",
       "Build tension with segments: slow down, pause, drop to hushed, then release.",
       "Give each character a recognisable delivery through style."
     ]
