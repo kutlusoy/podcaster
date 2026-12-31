@@ -60,6 +60,7 @@ Tested so far: `torch-cpu` and `cpp-cpu` on Linux. `torch-cpu` was as fast or fa
 | an agent with a terminal | give it the repository URL and your brief, it follows [`AGENTS.md`](AGENTS.md) |
 | Codex CLI | `codex plugin marketplace add kutlusoy/podcaster`, then `codex plugin add podcaster@podcaster` |
 | Gemini CLI | `gemini extensions install https://github.com/kutlusoy/podcaster` |
+| Grok CLI | `grok plugin install kutlusoy/podcaster --trust` |
 | an agent with slash command plugins | `/plugin marketplace add kutlusoy/podcaster`, then `/plugin install podcaster@podcaster` |
 | any app that speaks MCP | add the server, see [integrations](docs/integrations.md) |
 

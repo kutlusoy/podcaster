@@ -32,16 +32,17 @@ Generic configuration, used by most desktop apps and editors. Replace the path, 
 | Cursor | `.cursor/mcp.json` in a project, or `~/.cursor/mcp.json` |
 | VS Code with Copilot | `.mcp.json` in the workspace or `~/.copilot/mcp-config.json`, add `"type": "stdio"` and `"tools": ["*"]` |
 | Codex CLI | `codex mcp add podcaster -- python3 /path/to/podcaster/scripts/mcp_server.py` |
+| Grok CLI | `grok mcp add podcaster -- python3 /path/to/podcaster/scripts/mcp_server.py` |
 | other apps | their MCP settings |
 
 Then ask for an episode and mention the podcaster tools.
 
 ## Plugins
 
-The Codex and Gemini packages bring the skill, the Gemini extension also the MCP server. Both are copies of the repository, so create `.venv` inside the installed copy, or let the agent do it.
+Grok installs the plugin with its skill, `--trust` confirms that you trust this repository. The Codex and Gemini packages bring the skill, the Gemini extension also the MCP server. Both are copies of the repository, so create `.venv` inside the installed copy, or let the agent do it.
 
 Hosted chat apps in a browser cannot start a local server. Use them to write the script and render it on your machine.
 
 ## Tested
 
-The Codex plugin and the Gemini extension were installed from a local copy. The MCP server was tested with the official MCP Python client. The other apps are untested.
+The Codex plugin and the Gemini extension were installed from a local copy. With the Grok CLI 2.0.31 the plugin was installed from GitHub and the MCP server passed `grok mcp doctor`. The MCP server was tested with the official MCP Python client. The other apps are untested.
