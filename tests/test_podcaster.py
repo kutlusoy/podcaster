@@ -45,6 +45,23 @@ class ScriptTest(unittest.TestCase):
         self.assertEqual(" ".join(parts), text)
 
 
+class ProfileTest(unittest.TestCase):
+    def test_every_profile_is_consistent(self):
+        for name, profile in script.PROFILES.items():
+            self.assertLessEqual(set(profile["emotions"]), set(script.EMOTIONS), name)
+            self.assertLessEqual(profile["gap"], script.MAX_GAP, name)
+
+    def test_profile_drives_gap_style_and_hints(self):
+        turn = {"speaker": "A", "text": "The council met on Monday and approved the new budget after a long and lively debate."}
+        data = {"language": "en", "profile": "news", "hosts": {"A": "lena"}, "turns": [turn] * 4}
+        script.validate(data)
+        self.assertEqual(script.gap_of(data, turn), 0.35)
+        self.assertIn("newsreader", script.style_of(turn, "news"))
+        self.assertEqual(script.lint(data), [])
+        data["profile"] = "podcast"
+        self.assertTrue(any("spoken markers" in hint for hint in script.lint(data)))
+
+
 class AudioTest(unittest.TestCase):
     def test_overlap_shortens_the_mix(self):
         clip = np.full(1000, 0.1, dtype=np.float32)

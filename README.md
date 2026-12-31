@@ -75,6 +75,25 @@ python -m podcaster check examples/demo-en.json
 python -m podcaster render examples/demo-en.json -o output/demo.mp3
 ```
 
+## Profiles
+
+The agent picks a profile to match the content. It sets the writing rules, speaking style, pauses and checks.
+
+| Profile | For |
+|---|---|
+| `podcast` | lively discussion, the default |
+| `news` | bulletins and briefings |
+| `explainer` | learning material |
+| `interview` | questions to an expert role |
+| `debate` | contested questions |
+| `documentary` | history and investigations |
+| `storytelling` | stories and fiction |
+| `children` | programmes for children |
+| `audiobook` | reading long texts |
+| `meditation` | relaxation and sleep |
+
+Profiles live in [`podcaster/profiles.json`](podcaster/profiles.json) and can be edited or extended.
+
 ## Hosts
 
 Three female (`lena`, `mira`, `clara`) and three male (`jonas`, `emil`, `david`). Their voices are generated from the descriptions in [`podcaster/hosts.json`](podcaster/hosts.json), not cloned from real people.

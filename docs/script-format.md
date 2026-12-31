@@ -7,6 +7,7 @@ One UTF-8 JSON file per episode. Example: [`examples/demo-en.json`](../examples/
 | `language` | yes | `de` or `en` |
 | `hosts` | yes | speaker label to host name, see `python -m podcaster hosts` |
 | `turns` | yes | list of spoken turns in playback order |
+| `profile` | no | content profile, default `podcast`, see `python -m podcaster profiles` |
 | `title` | no | episode title |
 | `minutes` | no | target length, `check` warns if the estimate is off by more than 15 % |
 | `sources` | no | documents and URLs the content is based on |
@@ -18,9 +19,9 @@ One UTF-8 JSON file per episode. Example: [`examples/demo-en.json`](../examples/
 | `speaker` | yes | label from `hosts` |
 | `text` | yes, or `segments` | exactly what is spoken |
 | `segments` | no | parts of one turn with their own delivery, see below |
-| `emotion` | no | `neutral` (default), `warm`, `curious`, `excited`, `surprised`, `amused`, `suspense`, `serious`, `thoughtful`, `skeptical`, `empathetic`, `emphatic`, `whisper` |
+| `emotion` | no | `neutral` (default), `warm`, `curious`, `excited`, `surprised`, `amused`, `suspense`, `serious`, `thoughtful`, `skeptical`, `empathetic`, `emphatic`, `hushed`, `whisper` |
 | `style` | no | extra delivery hint in English, for example `almost whispering` |
-| `gap` | no | seconds before this turn, -1.5 to 5, default 0.25; negative overlaps the previous turn |
+| `gap` | no | seconds before this turn, -1.5 to 5, default from the profile; negative overlaps the previous turn |
 | `take` | no | raise it to re-record only this turn |
 
 ## Segments
