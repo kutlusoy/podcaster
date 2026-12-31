@@ -1,6 +1,6 @@
 # podcaster
 
-Turns a plot, source documents and a target length into a spoken podcast with several hosts, in German, English or Turkish.
+Turns a plot, source documents and a target length into a spoken podcast with several hosts, in German or English.
 
 An agent does the research and writes the dialogue. This repository provides the workflow, the host voices and the audio production.
 
@@ -11,7 +11,7 @@ brief + sources -> research -> script.json -> voices -> studio mix -> mp3
 
 Demos: English [audio](examples/demo-en.mp3) / [script](examples/demo-en.json), German [audio](examples/demo-de.mp3) / [script](examples/demo-de.json)
 
-A short story for children: English [audio](examples/story-en.mp3) / [script](examples/story-en.json), German [audio](examples/story-de.mp3) / [script](examples/story-de.json), Turkish [audio](examples/story-tr.mp3) / [script](examples/story-tr.json)
+A short story for children: English [audio](examples/story-en.mp3) / [script](examples/story-en.json), German [audio](examples/story-de.mp3) / [script](examples/story-de.json)
 
 ## Requirements
 
