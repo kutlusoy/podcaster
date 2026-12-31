@@ -1,8 +1,8 @@
 __pycache__/
 .venv/
 .cache/
-voices/
-voices-dummy/
+/voices/
+/voices-dummy/
 output/
 *.egg-info/
 third_party/

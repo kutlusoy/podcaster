@@ -6,6 +6,32 @@ import numpy as np
 import soundfile as sf
 
 
+def pitch_track(wave, rate, hop=0.01):
+    """Pitch in Hz per frame, 0 where there is no voice."""
+    wave, rate = wave[::3], rate // 3
+    size, step, track = int(rate * 0.04), int(rate * hop), []
+    for i in range(0, len(wave) - size, step):
+        frame = wave[i:i + size] - wave[i:i + size].mean()
+        pitch = 0.0
+        if np.sqrt(np.mean(frame ** 2)) >= 0.01:
+            corr = np.correlate(frame, frame, "full")[size - 1:]
+            low, high = rate // 330, rate // 65
+            lag = low + int(corr[low:high].argmax())
+            if corr[lag] / corr[0] > 0.5:
+                pitch = rate / lag
+        track.append(pitch)
+    return np.array(track)
+
+
+def end_slope(wave, rate):
+    """Semitones the voice moves at the very end: positive rises like a question."""
+    voiced = pitch_track(wave, rate)
+    voiced = voiced[voiced > 0][-45:]
+    if len(voiced) < 30:
+        return 0.0
+    return float(12 * np.log2(np.median(voiced[-12:]) / np.median(voiced[:-12])))
+
+
 def voiced_share(wave, rate):
     """Share of audible frames with a pitch; close to 0 for real whispering."""
     wave, rate = wave[::3], rate // 3

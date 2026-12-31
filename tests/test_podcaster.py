@@ -8,7 +8,7 @@ import soundfile as sf
 
 from unittest import mock
 
-from podcaster import backends, mix, script
+from podcaster import backends, mix, script, voices
 from podcaster.engine import DummyEngine
 from podcaster.render import render
 
@@ -45,6 +45,24 @@ class ScriptTest(unittest.TestCase):
         self.assertEqual(" ".join(parts), text)
 
 
+class VoiceTest(unittest.TestCase):
+    def test_shipped_clips_are_clean_and_documented(self):
+        clips = sorted(voices.SHIPPED.glob("*.wav"))
+        self.assertTrue(clips)
+        for clip in clips:
+            host, language = clip.stem.split("-")
+            self.assertIn(language, script.HOSTS[host]["references"])
+            wave, rate = sf.read(clip, dtype="float32")
+            self.assertLess(mix.noise_floor(wave, rate), voices.MAX_FLOOR, clip.name)
+
+    def test_local_clip_wins_over_shipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(voices.reference(None, "jonas", "en", tmp).parent, voices.SHIPPED)
+            local = Path(tmp) / "jonas-en.wav"
+            local.write_bytes(b"x")
+            self.assertEqual(voices.reference(None, "jonas", "en", tmp), local)
+
+
 class ProfileTest(unittest.TestCase):
     def test_every_profile_is_consistent(self):
         for name, profile in script.PROFILES.items():
@@ -68,6 +86,14 @@ class AudioTest(unittest.TestCase):
         self.assertEqual(len(mix.assemble([(clip, 0, "a"), (clip, -0.2, "b")], 1000)), 1800)
         self.assertEqual(len(mix.assemble([(clip, 0, "a"), (clip, 0.5, "b")], 1000)), 2500)
 
+    def test_end_slope_tells_rising_from_falling(self):
+        rate = 48000
+        t = np.arange(rate) / rate
+        for end, check in ((150, self.assertGreater), (90, self.assertLess)):
+            pitch = np.where(t < 0.85, 120, end)
+            wave = (0.2 * np.sin(2 * np.pi * np.cumsum(pitch) / rate)).astype(np.float32)
+            check(mix.end_slope(wave, rate), 1 if end > 120 else -1)
+
     def test_dynamics_survive_leveling(self):
         loud, quiet = (np.full(1000, v, dtype=np.float32) for v in (0.2, 0.05))
         out = mix.assemble([(loud, 0, "a"), (quiet, 0, "a")], 1000)
@@ -86,10 +112,10 @@ class AudioTest(unittest.TestCase):
             engine = Counting()
             for _ in range(2):
                 seconds = render(script.load(DEMO), engine, tmp / "a.mp3", tmp / "voices", tmp / "cache", log=lambda _: None)
-            self.assertEqual(engine.calls, 2 * 4 + 10 + 4)  # tones never pass the noise check
+            self.assertEqual(engine.calls, 10 + 4)  # both hosts are shipped
             self.assertGreater(seconds, 10)
             self.assertTrue((tmp / "a.mp3").stat().st_size > 0)
-            self.assertEqual(sf.info(tmp / "voices" / "lena-en.wav").samplerate, 48000)
+            self.assertFalse((tmp / "voices").exists())
 
 
 class BackendTest(unittest.TestCase):

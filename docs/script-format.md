@@ -46,4 +46,5 @@ A segment is recorded on its own, so keep it a whole phrase. Single words tend t
 
 - Write numbers, dates, units and abbreviations out as words.
 - Use punctuation to shape the delivery: commas, ellipses, question marks.
+- In German, every statement ends with a full stop or exclamation mark. Such sentences are recorded with a falling ending and repeated if the voice rises like a question.
 - Text is spoken literally. Stage directions and `[tags]` do not belong in it.
