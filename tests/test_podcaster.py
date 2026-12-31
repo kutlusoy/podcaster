@@ -8,7 +8,7 @@ import soundfile as sf
 
 from unittest import mock
 
-from podcaster import backends, mix, script, voices
+from podcaster import backends, mix, script, server, voices
 from podcaster.engine import DummyEngine
 from podcaster.render import render
 
@@ -141,6 +141,27 @@ class BackendTest(unittest.TestCase):
         self.assertEqual(report["use"], "cpp-metal")
         self.assertNotIn("torch-cuda", [c["name"] for c in report["configs"]])
         self.assertEqual(self.survey({"cpp-metal": 3.0, "torch-mps": 2.0})["use"], "torch-mps")
+
+
+
+class ServerTest(unittest.TestCase):
+    def call(self, method, **params):
+        return server.handle({"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+
+    def test_protocol_and_tools(self):
+        self.assertIn("tools", self.call("initialize", protocolVersion="2025-06-18")["result"]["capabilities"])
+        self.assertIsNone(server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"}))
+        for tool in self.call("tools/list")["result"]["tools"]:
+            if not tool["inputSchema"]["required"] and tool["name"] != "doctor":
+                self.assertFalse(self.call("tools/call", name=tool["name"])["result"]["isError"])
+        demo = json.loads(DEMO.read_text(encoding="utf-8"))
+        result = self.call("tools/call", name="check_script", arguments={"script": demo})["result"]
+        self.assertIn("valid", result["content"][0]["text"])
+
+    def test_rejects_paths_in_names(self):
+        demo = json.loads(DEMO.read_text(encoding="utf-8"))
+        result = self.call("tools/call", name="render", arguments={"name": "../x", "script": demo})["result"]
+        self.assertTrue(result["isError"])
 
 
 if __name__ == "__main__":

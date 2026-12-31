@@ -1,0 +1,13 @@
+{
+  "name": "podcaster",
+  "version": "0.1.0",
+  "description": "Researched, studio-style podcast episodes in German and English",
+  "contextFileName": "AGENTS.md",
+  "mcpServers": {
+    "podcaster": {
+      "command": "python3",
+      "args": ["${extensionPath}/scripts/mcp_server.py"],
+      "cwd": "${extensionPath}"
+    }
+  }
+}
