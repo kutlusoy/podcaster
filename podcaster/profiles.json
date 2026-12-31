@@ -1,6 +1,7 @@
 {
   "podcast": {
     "use_when": "a lively discussion of documents or a topic between two or three hosts",
+    "mic": "radio",
     "hosts": [2, 3], "gap": 0.1, "style": "relaxed, spontaneous conversation",
     "emotions": ["neutral", "warm", "curious", "excited", "surprised", "amused", "suspense", "serious", "thoughtful", "skeptical", "empathetic", "emphatic", "hushed", "whisper"],
     "turn_words": [8, 30], "markers": [0.3, 0.75],
@@ -13,6 +14,7 @@
   },
   "news": {
     "use_when": "current events, bulletins, briefings, company or market updates",
+    "mic": "studio",
     "hosts": [1, 2], "gap": 0.35, "style": "professional newsreader, clear and even",
     "emotions": ["neutral", "serious", "emphatic", "warm", "empathetic"],
     "turn_words": [15, 60], "markers": [0, 0.05],
@@ -25,6 +27,7 @@
   },
   "explainer": {
     "use_when": "teaching a subject, learning material, how something works",
+    "mic": "studio",
     "hosts": [1, 2], "gap": 0.3, "style": "patient and clear, like a good teacher",
     "emotions": ["neutral", "warm", "curious", "thoughtful", "emphatic", "amused", "surprised"],
     "turn_words": [10, 45], "markers": [0.05, 0.4],
@@ -37,6 +40,7 @@
   },
   "interview": {
     "use_when": "one host questions an expert role about a subject",
+    "mic": "radio",
     "hosts": [2, 2], "gap": 0.2, "style": "attentive interview conversation",
     "emotions": ["neutral", "warm", "curious", "thoughtful", "serious", "amused", "skeptical", "empathetic", "surprised"],
     "turn_words": [8, 55], "markers": [0.15, 0.6],
@@ -48,6 +52,7 @@
   },
   "debate": {
     "use_when": "a contested question with two or more defensible positions",
+    "mic": "radio",
     "hosts": [2, 3], "gap": 0.1, "style": "engaged and articulate discussion",
     "emotions": ["neutral", "curious", "serious", "emphatic", "skeptical", "thoughtful", "amused", "surprised"],
     "turn_words": [10, 50], "markers": [0.15, 0.6],
@@ -59,6 +64,7 @@
   },
   "documentary": {
     "use_when": "history, true stories, investigations, nature and science features",
+    "mic": "radio",
     "hosts": [1, 3], "gap": 0.5, "style": "calm documentary narration",
     "emotions": ["neutral", "serious", "thoughtful", "suspense", "hushed", "empathetic", "emphatic"],
     "turn_words": [12, 60], "markers": [0, 0.05],
@@ -70,6 +76,7 @@
   },
   "storytelling": {
     "use_when": "short stories, fairy tales, fiction told aloud",
+    "mic": "radio",
     "hosts": [1, 3], "gap": 0.5, "style": "vivid storyteller voice",
     "emotions": ["neutral", "warm", "curious", "excited", "surprised", "amused", "suspense", "empathetic", "hushed", "whisper"],
     "turn_words": [8, 50], "markers": [0, 0.15],
@@ -81,6 +88,7 @@
   },
   "children": {
     "use_when": "stories or knowledge for children",
+    "mic": "radio",
     "hosts": [1, 2], "gap": 0.5, "style": "kind, clear and playful, for children",
     "emotions": ["neutral", "warm", "curious", "excited", "surprised", "amused", "suspense", "empathetic", "hushed", "whisper"],
     "turn_words": [5, 35], "markers": [0, 0.2],
@@ -92,6 +100,7 @@
   },
   "audiobook": {
     "use_when": "reading a book or long text aloud",
+    "mic": "radio",
     "hosts": [1, 4], "gap": 0.45, "style": "immersive audiobook reading, steady pace",
     "emotions": ["neutral", "warm", "curious", "excited", "surprised", "amused", "suspense", "serious", "thoughtful", "empathetic", "hushed", "whisper"],
     "turn_words": [10, 80], "markers": [0, 1],
@@ -104,6 +113,7 @@
   },
   "meditation": {
     "use_when": "relaxation, breathing exercises, falling asleep",
+    "mic": "radio",
     "hosts": [1, 1], "gap": 2.5, "style": "very slow, soft and soothing",
     "emotions": ["warm", "empathetic", "hushed", "thoughtful"],
     "turn_words": [3, 30], "markers": [0, 0],

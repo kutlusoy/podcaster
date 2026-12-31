@@ -36,7 +36,8 @@ def record(engine, text, style, seed, reference, whisper):
     return best
 
 
-def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=print):
+def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=print, mic=None):
+    mic = mic or data.get("mic") or script.profile_of(data)["mic"]
     rate = engine.sample_rate
     cache = Path(cache_dir)
     cache.mkdir(parents=True, exist_ok=True)
@@ -66,6 +67,6 @@ def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=pri
                 parts.append(mix.fade(wave, rate) * np.float32(volume))
         clips.append((np.concatenate(parts), script.gap_of(data, turn), host))
         log(f"[{i}/{len(data['turns'])}] {host}")
-    audio = mix.assemble(clips, rate)
-    mix.export(audio, rate, output)
+    audio = mix.assemble(clips, rate, mic)
+    mix.export(audio, rate, output, mic)
     return len(audio) / rate
