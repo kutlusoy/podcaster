@@ -17,6 +17,7 @@ EMOTIONS = {
     "skeptical": "skeptical, questioning",
     "empathetic": "soft, empathetic",
     "emphatic": "emphatic, stressing the key words",
+    "hushed": "lowering the voice, soft, breathy and close to the microphone, mysterious",
     "whisper": "speaking in a whisper, no voice, only breath",
 }
 

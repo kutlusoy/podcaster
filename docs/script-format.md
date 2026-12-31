@@ -18,7 +18,7 @@ One UTF-8 JSON file per episode. Example: [`examples/demo-en.json`](../examples/
 | `speaker` | yes | label from `hosts` |
 | `text` | yes, or `segments` | exactly what is spoken |
 | `segments` | no | parts of one turn with their own delivery, see below |
-| `emotion` | no | `neutral` (default), `warm`, `curious`, `excited`, `surprised`, `amused`, `suspense`, `serious`, `thoughtful`, `skeptical`, `empathetic`, `emphatic`, `whisper` |
+| `emotion` | no | `neutral` (default), `warm`, `curious`, `excited`, `surprised`, `amused`, `suspense`, `serious`, `thoughtful`, `skeptical`, `empathetic`, `emphatic`, `hushed`, `whisper` |
 | `style` | no | extra delivery hint in English, for example `almost whispering` |
 | `gap` | no | seconds before this turn, -1.5 to 5, default 0.25; negative overlaps the previous turn |
 | `take` | no | raise it to re-record only this turn |

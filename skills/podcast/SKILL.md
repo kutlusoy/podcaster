@@ -29,6 +29,10 @@ Write `output/<name>.json` following [`docs/script-format.md`](../../docs/script
 It must sound like two people talking, not reading:
 
 - Hosts react to each other: follow-up questions, short confirmations, mild disagreement, analogies.
+- Write spoken language, not prose: start turns with `Right,`, `Yeah,`, `Oh, wow.`, `I mean,`, `Okay, so`, and use `you know`, `like`, `right?` inside sentences. Roughly one such marker every two or three turns in German or English, without repeating the same one.
+- Let one host finish the other's thought: a turn may end mid-sentence (`somewhere between the Azores and`) and the other host completes it.
+- Keep the conversation tight. Most gaps between speakers are 0 to 0.15 s; save long pauses for suspense.
+- For eerie or intimate moments prefer `hushed`. Use `whisper` only when a true whisper is wanted.
 - Mix turn lengths. Most turns have one to three sentences.
 - Set `emotion` where the moment calls for it: `curious` for questions, `suspense` before a reveal, then a longer `gap`. Do not change it for the sake of variety.
 - Use a small negative `gap` for quick interjections.
