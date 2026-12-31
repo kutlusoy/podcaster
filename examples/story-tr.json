@@ -1,0 +1,18 @@
+{
+  "title": "Tavan Arasındaki Tıkırtı",
+  "language": "tr",
+  "minutes": 1.2,
+  "hosts": {"A": "lena", "B": "jonas"},
+  "sources": [],
+  "turns": [
+    {"speaker": "A", "emotion": "warm", "text": "Yorganın altına iyice sokulun. Bugün size Elif'in ve tavan arasındaki tıkırtının hikâyesini anlatacağız."},
+    {"speaker": "B", "emotion": "suspense", "gap": 0.5, "text": "Hava çoktan kararmıştı, yağmur da pencereye pıtır pıtır vuruyordu. Elif yatağında yatarken o sesi ilk kez duydu."},
+    {"speaker": "A", "emotion": "suspense", "gap": 0.6, "segments": [{"text": "Tık. Tık. Tık.", "style": "slow, each word on its own", "volume": -3}, {"text": "Tam başının üstünden.", "emotion": "whisper", "gap": 0.7}]},
+    {"speaker": "B", "emotion": "curious", "gap": 0.5, "text": "Elif el fenerini ve oyuncak tavşanı Pamuk'u aldı. Pamuk pek cesur sayılmazdı, ama iki kişi olunca her şey daha kolaydır."},
+    {"speaker": "A", "emotion": "suspense", "text": "Tavan arasına çıkan merdiven her adımda gıcırdıyordu. Bir. İki. Üç. Yukarı varınca kapıyı yavaşça itti."},
+    {"speaker": "B", "emotion": "suspense", "gap": 0.4, "segments": [{"text": "Ve işte orada, eski tahta sandığın arkasında, iki göz parlıyordu."}, {"text": "Kocaman, yusyuvarlak iki göz.", "emotion": "whisper", "gap": 0.8}]},
+    {"speaker": "A", "emotion": "surprised", "gap": 0.9, "segments": [{"text": "Uhu uhu, dedi bir ses."}, {"text": "Bu minicik bir baykuştu!", "emotion": "excited", "gap": 0.4}, {"text": "Yağmurdan kaçıp içeri sığınmış, şimdi de sandığı gagalıyordu.", "emotion": "amused"}]},
+    {"speaker": "B", "emotion": "warm", "gap": 0.5, "text": "Elif çatı penceresini dikkatlice açtı. Yağmur dinince baykuş kanatlarını açtı ve geceye doğru uçup gitti."},
+    {"speaker": "A", "emotion": "empathetic", "gap": 0.6, "segments": [{"text": "O günden beri, bazen Elif'in penceresine usulca bir şey tıklar."}, {"text": "İyi uykular, küçük baykuş.", "emotion": "whisper", "gap": 0.8}]}
+  ]
+}

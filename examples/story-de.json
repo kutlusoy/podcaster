@@ -1,0 +1,31 @@
+{
+  "title": "Das Klopfen auf dem Dachboden",
+  "language": "de",
+  "minutes": 1.2,
+  "hosts": {"A": "lena", "B": "jonas"},
+  "sources": [],
+  "turns": [
+    {"speaker": "A", "emotion": "warm", "text": "Kuschelt euch gut ein. Heute erzählen wir euch die Geschichte von Mia und dem Klopfen auf dem Dachboden."},
+    {"speaker": "B", "emotion": "suspense", "gap": 0.5, "text": "Es war schon dunkel, und draußen prasselte der Regen gegen das Fenster. Mia lag im Bett, als sie es zum ersten Mal hörte."},
+    {"speaker": "A", "emotion": "suspense", "gap": 0.6, "segments": [
+      {"text": "Klopf. Klopf. Klopf.", "style": "slow, each word on its own", "volume": -3},
+      {"text": "Direkt über ihrem Kopf.", "emotion": "whisper", "gap": 0.7}
+    ]},
+    {"speaker": "B", "emotion": "curious", "gap": 0.5, "text": "Mia nahm ihre Taschenlampe und ihren Stoffhasen Fridolin. Sehr mutig war Fridolin zwar nicht, aber zu zweit ist alles leichter."},
+    {"speaker": "A", "emotion": "suspense", "text": "Die Treppe zum Dachboden knarrte bei jedem Schritt. Eins. Zwei. Drei. Oben angekommen, drückte sie langsam die Tür auf."},
+    {"speaker": "B", "emotion": "suspense", "gap": 0.4, "segments": [
+      {"text": "Und da, hinter der alten Holzkiste, leuchteten zwei Augen."},
+      {"text": "Zwei große, runde Augen.", "emotion": "whisper", "gap": 0.8}
+    ]},
+    {"speaker": "A", "emotion": "surprised", "gap": 0.9, "segments": [
+      {"text": "Huhu, machte es da."},
+      {"text": "Es war eine kleine Eule!", "emotion": "excited", "gap": 0.4},
+      {"text": "Sie hatte sich vor dem Regen hereingeschlichen und pickte nun an die Kiste.", "emotion": "amused"}
+    ]},
+    {"speaker": "B", "emotion": "warm", "gap": 0.5, "text": "Mia öffnete vorsichtig das Dachfenster. Als der Regen aufhörte, breitete die Eule ihre Flügel aus und flog hinaus in die Nacht."},
+    {"speaker": "A", "emotion": "empathetic", "gap": 0.6, "segments": [
+      {"text": "Seitdem klopft es manchmal ganz leise an Mias Fenster."},
+      {"text": "Schlaf gut, kleine Eule.", "emotion": "whisper", "gap": 0.8}
+    ]}
+  ]
+}

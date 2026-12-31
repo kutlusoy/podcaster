@@ -6,11 +6,13 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from podcaster import mix, script
+from unittest import mock
+
+from podcaster import backends, mix, script
 from podcaster.engine import DummyEngine
 from podcaster.render import render
 
-DEMO = Path(__file__).parent.parent / "examples" / "demo-de.json"
+DEMO = Path(__file__).parent.parent / "examples" / "demo-en.json"
 
 
 class ScriptTest(unittest.TestCase):
@@ -27,6 +29,15 @@ class ScriptTest(unittest.TestCase):
         with self.assertRaises(script.ScriptError):
             script.validate(data)
 
+    def test_segments_inherit_and_validate(self):
+        turn = {"speaker": "A", "emotion": "suspense", "segments": [{"text": "a"}, {"text": "b", "emotion": "whisper"}]}
+        self.assertEqual([p["emotion"] for p in script.segments(turn)], ["suspense", "whisper"])
+        data = {"language": "en", "hosts": {"A": "lena"}, "turns": [turn]}
+        script.validate(data)
+        turn["text"] = "both"
+        with self.assertRaises(script.ScriptError):
+            script.validate(data)
+
     def test_long_text_is_split_without_loss(self):
         text = " ".join(["This is a sentence."] * 40)
         parts = script.chunks(text)
@@ -37,8 +48,13 @@ class ScriptTest(unittest.TestCase):
 class AudioTest(unittest.TestCase):
     def test_overlap_shortens_the_mix(self):
         clip = np.full(1000, 0.1, dtype=np.float32)
-        self.assertEqual(len(mix.assemble([(clip, 0), (clip, -0.2)], 1000)), 1800)
-        self.assertEqual(len(mix.assemble([(clip, 0), (clip, 0.5)], 1000)), 2500)
+        self.assertEqual(len(mix.assemble([(clip, 0, "a"), (clip, -0.2, "b")], 1000)), 1800)
+        self.assertEqual(len(mix.assemble([(clip, 0, "a"), (clip, 0.5, "b")], 1000)), 2500)
+
+    def test_dynamics_survive_leveling(self):
+        loud, quiet = (np.full(1000, v, dtype=np.float32) for v in (0.2, 0.05))
+        out = mix.assemble([(loud, 0, "a"), (quiet, 0, "a")], 1000)
+        self.assertAlmostEqual(out[500] / out[1500], 4, places=3)
 
     def test_render_reuses_cache(self):
         class Counting(DummyEngine):
@@ -53,10 +69,32 @@ class AudioTest(unittest.TestCase):
             engine = Counting()
             for _ in range(2):
                 seconds = render(script.load(DEMO), engine, tmp / "a.mp3", tmp / "voices", tmp / "cache", log=lambda _: None)
-            self.assertEqual(engine.calls, 2 + 8)
+            self.assertEqual(engine.calls, 2 + 10 + 4)
             self.assertGreater(seconds, 10)
             self.assertTrue((tmp / "a.mp3").stat().st_size > 0)
-            self.assertEqual(sf.info(tmp / "voices" / "lena-de.wav").samplerate, 48000)
+            self.assertEqual(sf.info(tmp / "voices" / "lena-en.wav").samplerate, 48000)
+
+
+class BackendTest(unittest.TestCase):
+    MAC = {"system": "Darwin", "machine": "arm64", "cpus": 10, "apple_gpu": True, "nvidia_gpu": False, "vulkan": False}
+
+    def survey(self, measured=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            results = Path(tmp) / "r.json"
+            if measured:
+                results.write_text(json.dumps(measured))
+            with mock.patch.object(backends, "hardware", lambda: self.MAC), \
+                    mock.patch.object(backends, "RESULTS", results), \
+                    mock.patch.object(backends, "cpp_binary", lambda device: Path("bin")), \
+                    mock.patch.object(backends, "cpp_models", lambda: ("a", "b")), \
+                    mock.patch("importlib.util.find_spec", lambda name: True):
+                return backends.survey()
+
+    def test_mac_prefers_metal_until_measured(self):
+        report = self.survey()
+        self.assertEqual(report["use"], "cpp-metal")
+        self.assertNotIn("torch-cuda", [c["name"] for c in report["configs"]])
+        self.assertEqual(self.survey({"cpp-metal": 3.0, "torch-mps": 2.0})["use"], "torch-mps")
 
 
 if __name__ == "__main__":

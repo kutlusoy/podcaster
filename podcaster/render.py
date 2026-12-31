@@ -7,6 +7,24 @@ import soundfile as sf
 from . import mix, script, voices
 
 
+WHISPER_TRIES = 5
+
+
+def record(engine, text, style, seed, reference, whisper):
+    if not whisper:
+        return engine.speak(text, style, seed, reference)
+    # The model does not always obey, so keep the most whispered of a few tries.
+    best, score = None, 2.0
+    for attempt in range(WHISPER_TRIES):
+        wave = engine.speak(text, style, seed + attempt, reference)
+        share = mix.voiced_share(wave, engine.sample_rate)
+        if share < score:
+            best, score = wave, share
+        if score < 0.25:
+            break
+    return best
+
+
 def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=print):
     rate = engine.sample_rate
     cache = Path(cache_dir)
@@ -16,20 +34,25 @@ def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=pri
         host = data["hosts"][turn["speaker"]]
         if host not in refs:
             refs[host] = voices.reference(engine, host, data["language"], voice_dir)
-        style, take = script.style_of(turn), int(turn.get("take", 0))
         parts = []
-        for text in script.chunks(turn["text"]):
-            key = hashlib.sha256()
-            for item in (engine.name, text, style, take):
-                key.update(f"{item}\0".encode())
-            key.update(refs[host].read_bytes())
-            path = cache / f"{key.hexdigest()[:24]}.wav"
-            if not path.exists():
-                wave = seed = int(hashlib.sha256(text.encode()).hexdigest()[:6], 16) + take
-                wave = engine.speak(text, style, seed, refs[host])
-                sf.write(path, wave, rate, subtype="FLOAT")
-            parts.append(sf.read(path, dtype="float32")[0])
-        clips.append((np.concatenate(parts), turn.get("gap", script.DEFAULT_GAP)))
+        for segment in script.segments(turn):
+            parts.append(np.zeros(int(segment["gap"] * rate), dtype=np.float32))
+            style, take = script.style_of(segment), int(segment.get("take", 0))
+            volume = 10 ** (segment.get("volume", 0) / 20)
+            for text in script.chunks(segment["text"]):
+                key = hashlib.sha256()
+                for item in (engine.name, text, style, take):
+                    key.update(f"{item}\0".encode())
+                key.update(refs[host].read_bytes())
+                path = cache / f"{key.hexdigest()[:24]}.wav"
+                if not path.exists():
+                    seed = int(hashlib.sha256(text.encode()).hexdigest()[:6], 16) + take
+                    whisper = segment.get("emotion") == "whisper"
+                    wave = record(engine, text, style, seed, refs[host], whisper)
+                    sf.write(path, wave, rate, subtype="FLOAT")
+                wave = sf.read(path, dtype="float32")[0]
+                parts.append(mix.fade(wave, rate) * np.float32(volume))
+        clips.append((np.concatenate(parts), turn.get("gap", script.DEFAULT_GAP), host))
         log(f"[{i}/{len(data['turns'])}] {host}")
     audio = mix.assemble(clips, rate)
     mix.export(audio, rate, output)
