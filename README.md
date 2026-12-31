@@ -73,7 +73,7 @@ A chat model without a terminal or MCP can only write the script ([format](docs/
 | local | your machine or the agent's container, [if it can](docs/containers.md) | `output/<name>.mp3` |
 | remote | GitHub Actions | artifact `episode-<name>` of the workflow run |
 
-For the remote mode, commit a script as `episodes/<name>.json` and push, or start the workflow `episode` in the Actions tab. See [remote mode](docs/remote.md).
+For the remote mode, commit a script as `episodes/<name>.json`, then start the workflow `episode` by hand in the Actions tab. It never starts by itself. See [remote mode](docs/remote.md).
 
 ## Command line
 
