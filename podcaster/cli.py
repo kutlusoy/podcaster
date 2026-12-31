@@ -21,6 +21,8 @@ def _parser():
     parser = argparse.ArgumentParser(prog="podcaster")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("hosts", help="list available hosts and emotions")
+    profiles = sub.add_parser("profiles", help="list content profiles or show one")
+    profiles.add_argument("name", nargs="?", choices=list(script.PROFILES))
     check = sub.add_parser("check", help="validate a script and estimate its length")
     check.add_argument("script")
     doctor = sub.add_parser("doctor", help="show what this machine can run")
@@ -52,6 +54,12 @@ def main(argv=None):
             for name, host in script.HOSTS.items():
                 print(f"{name:8}{host['gender']:8}{host['role']}")
             print("emotions:", ", ".join(script.EMOTIONS))
+        elif args.command == "profiles":
+            if args.name:
+                print(json.dumps(script.PROFILES[args.name], indent=2, ensure_ascii=False))
+            else:
+                for name, profile in script.PROFILES.items():
+                    print(f"{name:14}{profile['use_when']}")
         elif args.command == "doctor":
             if args.bench:
                 from .engine import create
@@ -74,6 +82,8 @@ def main(argv=None):
             target = data.get("minutes")
             if target and abs(minutes - target) > 0.15 * target:
                 print(f"warning: target is {target} minutes")
+            for hint in script.lint(data):
+                print(f"warning: {hint}")
         elif args.command == "audition":
             unknown = set(args.hosts) - set(script.HOSTS)
             if unknown:

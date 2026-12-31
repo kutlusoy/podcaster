@@ -1,5 +1,6 @@
 {
   "title": "Das Klopfen auf dem Dachboden",
+  "profile": "children",
   "language": "de",
   "minutes": 1.2,
   "hosts": {"A": "lena", "B": "jonas"},

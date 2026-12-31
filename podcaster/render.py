@@ -8,11 +8,22 @@ from . import mix, script, voices
 
 
 WHISPER_TRIES = 5
+TRIES = 3
+
+
+def plausible(wave, rate, text):
+    """Catch takes where the model stalled, babbled on or swallowed text."""
+    words = len(text.split())
+    return words < 4 or 0.18 <= len(wave) / rate / words <= 1.1
 
 
 def record(engine, text, style, seed, reference, whisper):
     if not whisper:
-        return engine.speak(text, style, seed, reference)
+        for attempt in range(TRIES):
+            wave = engine.speak(text, style, seed + attempt, reference)
+            if plausible(wave, engine.sample_rate, text):
+                break
+        return wave
     # The model does not always obey, so keep the most whispered of a few tries.
     best, score = None, 2.0
     for attempt in range(WHISPER_TRIES):
@@ -37,7 +48,8 @@ def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=pri
         parts = []
         for segment in script.segments(turn):
             parts.append(np.zeros(int(segment["gap"] * rate), dtype=np.float32))
-            style, take = script.style_of(segment), int(segment.get("take", 0))
+            style = script.style_of(segment, data.get("profile", script.DEFAULT_PROFILE))
+            take = int(segment.get("take", 0))
             volume = 10 ** (segment.get("volume", 0) / 20)
             for text in script.chunks(segment["text"]):
                 key = hashlib.sha256()
@@ -52,7 +64,7 @@ def render(data, engine, output, voice_dir="voices", cache_dir=".cache", log=pri
                     sf.write(path, wave, rate, subtype="FLOAT")
                 wave = sf.read(path, dtype="float32")[0]
                 parts.append(mix.fade(wave, rate) * np.float32(volume))
-        clips.append((np.concatenate(parts), turn.get("gap", script.DEFAULT_GAP), host))
+        clips.append((np.concatenate(parts), script.gap_of(data, turn), host))
         log(f"[{i}/{len(data['turns'])}] {host}")
     audio = mix.assemble(clips, rate)
     mix.export(audio, rate, output)

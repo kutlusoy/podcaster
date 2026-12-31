@@ -23,8 +23,14 @@ EMOTIONS = {
 
 HOSTS = json.loads((Path(__file__).parent / "hosts.json").read_text(encoding="utf-8"))
 
-DEFAULT_GAP = 0.25
+PROFILES = json.loads((Path(__file__).parent / "profiles.json").read_text(encoding="utf-8"))
+DEFAULT_PROFILE = "podcast"
+MARKERS = {
+    "en": ["you know", "i mean", "like,", "right?", "right,", "yeah", "okay", "oh,", "wow", "well,", "so,", "hmm", "exactly"],
+    "de": ["weißt du", "ich meine", "also,", "oder?", "genau", "okay", "oh,", "wow", "na ja", "naja", "hmm", "ach", "stimmt"],
+}
 SEGMENT_GAP = 0.12
+MAX_GAP = 5
 MAX_CHUNK = 300
 
 
@@ -36,6 +42,14 @@ def _number(value, low, high, label):
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
         raise ScriptError(f"{label} must be a number between {low} and {high}")
     return value
+
+
+def profile_of(data):
+    return PROFILES[data.get("profile", DEFAULT_PROFILE)]
+
+
+def gap_of(data, turn):
+    return turn.get("gap", profile_of(data)["gap"])
 
 
 def segments(turn):
@@ -64,6 +78,8 @@ def validate(data):
         raise ScriptError("script must be a JSON object")
     if data.get("language") not in LANGUAGES:
         raise ScriptError(f"language must be one of {', '.join(LANGUAGES)}")
+    if data.get("profile", DEFAULT_PROFILE) not in PROFILES:
+        raise ScriptError(f"profile must be one of {', '.join(PROFILES)}")
     hosts = data.get("hosts")
     if not isinstance(hosts, dict) or not hosts:
         raise ScriptError("hosts must map speaker labels to host names")
@@ -80,7 +96,7 @@ def validate(data):
             raise ScriptError(f"turn {i} must be an object")
         if turn.get("speaker") not in hosts:
             raise ScriptError(f"turn {i}: speaker is not listed in hosts")
-        _number(turn.get("gap", DEFAULT_GAP), -1.5, 5, f"turn {i}: gap")
+        _number(gap_of(data, turn), -1.5, MAX_GAP, f"turn {i}: gap")
         if "segments" not in turn:
             _delivery(turn, f"turn {i}")
             continue
@@ -107,13 +123,44 @@ def load(path):
 def estimate_minutes(data):
     parts = [part for turn in data["turns"] for part in segments(turn)]
     words = sum(len(part["text"].split()) for part in parts)
-    gaps = sum(turn.get("gap", DEFAULT_GAP) for turn in data["turns"])
+    gaps = sum(gap_of(data, turn) for turn in data["turns"])
     gaps += sum(part["gap"] for part in parts)
     return words / LANGUAGES[data["language"]] + gaps / 60
 
 
-def style_of(turn):
+def lint(data):
+    """Hints where a script drifts from its profile. They do not block rendering."""
+    name = data.get("profile", DEFAULT_PROFILE)
+    profile, hints = PROFILES[name], []
+    low, high = profile["hosts"]
+    if not low <= len(data["hosts"]) <= high:
+        hints.append(f"{name} works best with {low} to {high} hosts")
+    parts = [part for turn in data["turns"] for part in segments(turn)]
+    odd = sorted({part.get("emotion", "neutral") for part in parts} - set(profile["emotions"]) - {"neutral"})
+    if odd:
+        hints.append(f"unusual emotions for {name}: {', '.join(odd)}")
+    texts = [" ".join(part["text"] for part in segments(turn)).lower() for turn in data["turns"]]
+    if len(texts) < 4:
+        return hints
+    words = sorted(len(text.split()) for text in texts)
+    median, (shortest, longest) = words[len(words) // 2], profile["turn_words"]
+    if not shortest <= median <= longest:
+        hints.append(f"typical turn has {median} words, {name} expects {shortest} to {longest}")
+    markers = MARKERS[data["language"]]
+    share = sum(any(re.search(rf"(?<!\w){re.escape(m)}", text) for m in markers) for text in texts) / len(texts)
+    least, most = profile["markers"]
+    if share < least:
+        hints.append(f"sounds read out: add spoken markers, reactions or handovers ({share:.0%} of turns, aim {least:.0%} or more)")
+    if share > most:
+        hints.append(f"too many spoken markers for {name} ({share:.0%} of turns, at most {most:.0%})")
+    return hints
+
+
+def style_of(turn, profile=DEFAULT_PROFILE):
     parts = [EMOTIONS[turn.get("emotion", "neutral")], turn.get("style", "")]
+    # A whisper has no voice, so a general speaking style would pull against it.
+    if turn.get("emotion") != "whisper":
+        parts.append(PROFILES[profile]["style"])
     return ", ".join(p for p in parts if p)
 
 

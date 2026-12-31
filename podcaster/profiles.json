@@ -1,0 +1,115 @@
+{
+  "podcast": {
+    "use_when": "a lively discussion of documents or a topic between two or three hosts",
+    "hosts": [2, 3], "gap": 0.1, "style": "relaxed, spontaneous conversation",
+    "emotions": ["neutral", "warm", "curious", "excited", "surprised", "amused", "suspense", "serious", "thoughtful", "skeptical", "empathetic", "emphatic", "hushed", "whisper"],
+    "turn_words": [8, 30], "markers": [0.3, 0.75],
+    "rules": [
+      "Open with a picture or a question that pulls the listener in, not with an agenda.",
+      "Hosts interrupt politely, finish each other's sentences and react with short turns.",
+      "One host asks what the listener would ask; the other explains with analogies.",
+      "Use light humour where the subject allows it. End on a thought to take away."
+    ]
+  },
+  "news": {
+    "use_when": "current events, bulletins, briefings, company or market updates",
+    "hosts": [1, 2], "gap": 0.35, "style": "professional newsreader, clear and even",
+    "emotions": ["neutral", "serious", "emphatic", "warm", "empathetic"],
+    "turn_words": [15, 60], "markers": [0, 0.05],
+    "rules": [
+      "Start with the headlines, then one item at a time, most important first.",
+      "Each item answers who, what, when, where and why, and names its source and date.",
+      "No opinions, jokes, filler words or dramatisation.",
+      "Mark unconfirmed information as unconfirmed."
+    ]
+  },
+  "explainer": {
+    "use_when": "teaching a subject, learning material, how something works",
+    "hosts": [1, 2], "gap": 0.3, "style": "patient and clear, like a good teacher",
+    "emotions": ["neutral", "warm", "curious", "thoughtful", "emphatic", "amused", "surprised"],
+    "turn_words": [10, 45], "markers": [0.05, 0.4],
+    "rules": [
+      "State what the listener will understand at the end.",
+      "Introduce one idea at a time, define every term, give an example for each.",
+      "A second host asks the questions a beginner would ask.",
+      "Recap after each section."
+    ]
+  },
+  "interview": {
+    "use_when": "one host questions an expert role about a subject",
+    "hosts": [2, 2], "gap": 0.2, "style": "attentive interview conversation",
+    "emotions": ["neutral", "warm", "curious", "thoughtful", "serious", "amused", "skeptical", "empathetic", "surprised"],
+    "turn_words": [8, 55], "markers": [0.15, 0.6],
+    "rules": [
+      "The interviewer asks short open questions and follows up on the answers.",
+      "The expert answers with concrete facts from the sources.",
+      "The expert is a fictional role. Never put words into the mouth of a real person."
+    ]
+  },
+  "debate": {
+    "use_when": "a contested question with two or more defensible positions",
+    "hosts": [2, 3], "gap": 0.1, "style": "engaged and articulate discussion",
+    "emotions": ["neutral", "curious", "serious", "emphatic", "skeptical", "thoughtful", "amused", "surprised"],
+    "turn_words": [10, 50], "markers": [0.15, 0.6],
+    "rules": [
+      "Give each position its strongest arguments and comparable speaking time.",
+      "Answer the previous argument before making a new one.",
+      "A moderator, if present, stays neutral. Do not declare a winner unless the facts do."
+    ]
+  },
+  "documentary": {
+    "use_when": "history, true stories, investigations, nature and science features",
+    "hosts": [1, 3], "gap": 0.5, "style": "calm documentary narration",
+    "emotions": ["neutral", "serious", "thoughtful", "suspense", "hushed", "empathetic", "emphatic"],
+    "turn_words": [12, 60], "markers": [0, 0.05],
+    "rules": [
+      "Set the scene with time and place, then follow the events in order.",
+      "Separate established facts from theories.",
+      "Let pauses carry the weight before and after a revelation."
+    ]
+  },
+  "storytelling": {
+    "use_when": "short stories, fairy tales, fiction told aloud",
+    "hosts": [1, 3], "gap": 0.5, "style": "vivid storyteller voice",
+    "emotions": ["neutral", "warm", "curious", "excited", "surprised", "amused", "suspense", "empathetic", "hushed", "whisper"],
+    "turn_words": [8, 50], "markers": [0, 0.15],
+    "rules": [
+      "Narrate in scenes with sounds, images and direct speech.",
+      "Build tension with segments: slow down, pause, drop to hushed, then release.",
+      "Give each character a recognisable delivery through style."
+    ]
+  },
+  "children": {
+    "use_when": "stories or knowledge for children",
+    "hosts": [1, 2], "gap": 0.5, "style": "kind, clear and playful, for children",
+    "emotions": ["neutral", "warm", "curious", "excited", "surprised", "amused", "suspense", "empathetic", "hushed", "whisper"],
+    "turn_words": [5, 35], "markers": [0, 0.2],
+    "rules": [
+      "Short sentences and everyday words. Explain anything a child may not know.",
+      "Repeat key images. Address the listeners directly now and then.",
+      "Suspense is fine, nothing frightening or violent. End safely and calmly."
+    ]
+  },
+  "audiobook": {
+    "use_when": "reading a book or long text aloud",
+    "hosts": [1, 4], "gap": 0.45, "style": "immersive audiobook reading, steady pace",
+    "emotions": ["neutral", "warm", "curious", "excited", "surprised", "amused", "suspense", "serious", "thoughtful", "empathetic", "hushed", "whisper"],
+    "turn_words": [10, 80], "markers": [0, 1],
+    "rules": [
+      "Keep the author's wording. Do not add, cut or paraphrase.",
+      "One narrator; separate voices only for dialogue if the user wants them.",
+      "One turn per paragraph, one script per chapter.",
+      "Only read texts the user has the right to use."
+    ]
+  },
+  "meditation": {
+    "use_when": "relaxation, breathing exercises, falling asleep",
+    "hosts": [1, 1], "gap": 2.5, "style": "very slow, soft and soothing",
+    "emotions": ["warm", "empathetic", "hushed", "thoughtful"],
+    "turn_words": [3, 30], "markers": [0, 0],
+    "rules": [
+      "Short calm sentences in the second person with long pauses.",
+      "No surprises, questions that need thought, or medical promises."
+    ]
+  }
+}
