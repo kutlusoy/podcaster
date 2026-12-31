@@ -9,9 +9,9 @@ brief + sources -> research -> script.json -> voices -> studio mix -> mp3
      (agent)        (agent)      (agent)       (this repository)
 ```
 
-Demos: English [audio](examples/demo-en.mp3) / [script](examples/demo-en.json), German [audio](examples/demo-de.mp3) / [script](examples/demo-de.json)
+Example scripts: [English](examples/demo-en.json), [German](examples/demo-de.json)
 
-A short story for children: English [audio](examples/story-en.mp3) / [script](examples/story-en.json), German [audio](examples/story-de.mp3) / [script](examples/story-de.json)
+A short story for children: [English](examples/story-en.json), [German](examples/story-de.json)
 
 ## Requirements
 
