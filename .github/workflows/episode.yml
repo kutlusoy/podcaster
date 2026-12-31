@@ -1,0 +1,127 @@
+name: episode
+
+on:
+  push:
+    paths: ["episodes/*.json"]
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Episode script, for example episodes/hello.json"
+        required: true
+      quality:
+        type: choice
+        options: [standard, draft, high]
+        default: standard
+      parts:
+        description: "Parallel recording jobs"
+        default: "10"
+
+permissions:
+  contents: read
+
+env:
+  QUALITY: ${{ inputs.quality || 'standard' }}
+  HF_HOME: ${{ github.workspace }}/.hf
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      episodes: ${{ steps.plan.outputs.episodes }}
+      work: ${{ steps.plan.outputs.work }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: plan
+        env:
+          SCRIPT: ${{ inputs.script }}
+          PARTS: ${{ inputs.parts || '10' }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$SCRIPT" ]; then
+            files="$SCRIPT"
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            files=$(git diff --name-only --diff-filter=AMR "$BEFORE" HEAD -- 'episodes/*.json')
+          else
+            files=$(git diff-tree --no-commit-id -r --name-only --diff-filter=AMR HEAD -- 'episodes/*.json')
+          fi
+          python3 scripts/plan_episodes.py "$PARTS" $files >> "$GITHUB_OUTPUT"
+
+  model:
+    needs: plan
+    if: needs.plan.outputs.work != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: .hf
+          key: voxcpm2-v1
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          pip install -q huggingface_hub
+          python -c "from huggingface_hub import snapshot_download; snapshot_download('openbmb/VoxCPM2')"
+
+  record:
+    needs: [plan, model]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.work) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q "torch>=2.5,<2.9" "torchaudio>=2.5,<2.9" --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements-voice.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: .hf
+          key: voxcpm2-v1
+      - run: python -u -m podcaster render "${{ matrix.script }}" --backend torch-cpu --quality "$QUALITY" --part "${{ matrix.part }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: takes-${{ matrix.name }}-${{ matrix.index }}
+          path: .cache
+          include-hidden-files: true
+          retention-days: 1
+
+  assemble:
+    needs: [plan, record]
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.episodes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q "torch>=2.5,<2.9" "torchaudio>=2.5,<2.9" --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements-voice.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: .hf
+          key: voxcpm2-v1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: takes-${{ matrix.name }}-*
+          path: .cache
+          merge-multiple: true
+      - run: python -u -m podcaster render "${{ matrix.script }}" --backend torch-cpu --quality "$QUALITY" -o "output/${{ matrix.name }}.mp3"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: episode-${{ matrix.name }}
+          path: output/${{ matrix.name }}.mp3

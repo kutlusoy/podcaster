@@ -57,23 +57,27 @@ Then run `python -m podcaster check output/<name>.json` and adjust until the len
 
 ## 6. Render
 
-Pick the configuration for this machine yourself (Python 3.10 to 3.12, ffmpeg):
+Record where you are running whenever possible, also inside your own container. First ask what it can do (needs no packages):
 
 ```bash
-python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
-python -m podcaster doctor --json
+python -m podcaster preflight
 ```
 
-- `use` is set: render, `--backend auto` takes it.
-- `use` is empty: run the setup command of the `suggest` entry. It downloads several GB and, for `cpp`, builds third-party code, so tell the user first.
-- Several entries are ready, or a long episode is planned: run `python -m podcaster doctor --bench` once, then estimate the render time from the result and tell the user.
-- A configuration fails: try the next one in `configs`.
+- `ready`: render.
+- `this machine can record`: run the listed commands in a virtual environment (`python -m venv .venv && . .venv/bin/activate`). They download several GB and, for `cpp`, build third-party code, so tell the user first.
+- `cannot record here`: tell the user the reasons. If a reason is a blocked address, the user may be able to allow it, see [`docs/containers.md`](../../docs/containers.md). Otherwise offer the remote mode.
 
 ```bash
 python -m podcaster render output/<name>.json -o output/<name>.mp3
 ```
 
+If your commands have a time limit, add `--budget <seconds>` with a few minutes to spare and repeat the command while it exits with code 3. `python -m podcaster doctor --bench` compares installed configurations.
+
 If no configuration can be installed or the model cannot be downloaded, deliver the finished script and say that no audio was produced. `--dummy` only tests timing with tones and is never a deliverable.
+
+## Remote mode
+
+When the user asks for remote recording, or `preflight` says this machine cannot record and you can push to their repository: commit the checked script as `episodes/<name>.json` and push. The workflow records it, see [`docs/remote.md`](../../docs/remote.md). Tell the user about the points under "Before you use it" first.
 
 ## 7. Revise
 

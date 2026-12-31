@@ -1,0 +1,8 @@
+{
+  "language": "en",
+  "hosts": {"A": "lena", "B": "jonas"},
+  "turns": [
+    {"speaker": "A", "text": "Hello, this short episode was recorded on GitHub."},
+    {"speaker": "B", "text": "Right, so nothing had to run on your own machine."}
+  ]
+}

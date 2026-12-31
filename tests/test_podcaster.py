@@ -1,4 +1,5 @@
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,9 +9,9 @@ import soundfile as sf
 
 from unittest import mock
 
-from podcaster import backends, mix, script, server, voices
+from podcaster import backends, mix, preflight, script, server, voices
 from podcaster.engine import DummyEngine
-from podcaster.render import render
+from podcaster.render import Unfinished, render
 
 DEMO = Path(__file__).parent.parent / "examples" / "demo-en.json"
 
@@ -162,6 +163,54 @@ class ServerTest(unittest.TestCase):
         demo = json.loads(DEMO.read_text(encoding="utf-8"))
         result = self.call("tools/call", name="render", arguments={"name": "../x", "script": demo})["result"]
         self.assertTrue(result["isError"])
+
+
+
+class RemoteTest(unittest.TestCase):
+    def test_parts_fill_the_same_cache_as_one_run(self):
+        demo = json.loads(DEMO.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for i in (1, 2, 3):
+                render(demo, DummyEngine(), tmp / "x.mp3", tmp / "voices", tmp / "cache", log=lambda _: None, part=(i, 3))
+            self.assertFalse((tmp / "x.mp3").exists())
+            engine = DummyEngine()
+            engine.speak = mock.Mock(side_effect=AssertionError("everything should be cached"))
+            render(demo, engine, tmp / "x.mp3", tmp / "voices", tmp / "cache", log=lambda _: None)
+            self.assertTrue((tmp / "x.mp3").exists())
+
+    def test_plan(self):
+        sys.path.insert(0, str(DEMO.parent.parent / "scripts"))
+        from plan_episodes import plan
+
+        with mock.patch("podcaster.script.load", return_value={"turns": [1, 2, 3]}):
+            episodes, work = plan(["episodes/a.json"], 10)
+            self.assertEqual([w["part"] for w in work], ["1/3", "2/3", "3/3"])
+            self.assertEqual(episodes[0]["name"], "a")
+            with self.assertRaises(ValueError):
+                plan(["../a.json"], 1)
+
+
+    def test_budget_resumes_from_the_cache(self):
+        demo = json.loads(DEMO.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for runs in range(1, 100):
+                try:
+                    render(demo, DummyEngine(), tmp / "x.mp3", tmp / "v", tmp / "c", log=lambda _: None, budget=0)
+                    break
+                except Unfinished:
+                    pass
+            self.assertGreater(runs, 2)
+            self.assertTrue((tmp / "x.mp3").exists())
+
+    def test_preflight_picks_what_fits(self):
+        facts = {"ram_gb": 8.3, "disk_gb": 20, "ffmpeg": True, "python": (3, 12), "missing_tools": [],
+                 "blocked": {}, "packages": True}
+        self.assertTrue(preflight.problems("torch", facts))
+        self.assertEqual(preflight.problems("cpp", facts), [])
+        facts["blocked"] = {"cpp": ["https://huggingface.co/x"]}
+        self.assertIn("cannot reach", preflight.problems("cpp", facts)[0])
 
 
 if __name__ == "__main__":
