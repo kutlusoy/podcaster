@@ -4,6 +4,8 @@ Turns a plot, source documents and a target length into a spoken podcast with se
 
 An agent does the research and writes the dialogue. This repository provides the workflow, the host voices and the audio production.
 
+It is a template: clone it, or create your own copy with **Use this template**, and work there. Your episodes do not go into this repository.
+
 ```
 brief + sources -> research -> script.json -> voices -> studio mix -> mp3
      (agent)        (agent)      (agent)       (this repository)
