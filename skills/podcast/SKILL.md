@@ -77,7 +77,7 @@ If no configuration can be installed or the model cannot be downloaded, deliver 
 
 ## Remote mode
 
-When the user asks for remote recording, or `preflight` says this machine cannot record and you can push to their repository: commit the checked script as `episodes/<name>.json` and push. The workflow records it, see [`docs/remote.md`](../../docs/remote.md). Tell the user about the points under "Before you use it" first.
+When the user asks for remote recording, or `preflight` says this machine cannot record and you can push to their repository: commit the checked script as `episodes/<name>.json` and push. Start the workflow `episode` only when the user asks for it, or tell them how to, see [`docs/remote.md`](../../docs/remote.md). Tell the user about the points under "Before you use it" first.
 
 ## 7. Revise
 

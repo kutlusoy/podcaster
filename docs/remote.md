@@ -3,8 +3,14 @@
 GitHub Actions records the episode, nothing has to be installed on your machine.
 
 1. An agent or you write the script as `episodes/<name>.json` ([format](script-format.md)). Use letters, digits, `-` and `_` in the name.
-2. Commit and push. The workflow `episode` starts for every added or changed script. It can also be started by hand in the Actions tab.
-3. Download the artifact `episode-<name>` from the finished run, or:
+2. Commit and push. Nothing starts by itself.
+3. Start the workflow: Actions tab, `episode`, **Run workflow**, enter the path of the script. Or:
+
+```bash
+gh workflow run episode.yml -f script=episodes/<name>.json
+```
+
+4. Download the artifact `episode-<name>` from the finished run, or:
 
 ```bash
 gh run download --name episode-<name>

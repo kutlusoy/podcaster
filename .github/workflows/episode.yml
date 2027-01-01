@@ -1,8 +1,6 @@
 name: episode
 
 on:
-  push:
-    paths: ["episodes/*.json"]
   workflow_dispatch:
     inputs:
       script:
@@ -20,7 +18,7 @@ permissions:
   contents: read
 
 env:
-  QUALITY: ${{ inputs.quality || 'standard' }}
+  QUALITY: ${{ inputs.quality }}
   HF_HOME: ${{ github.workspace }}/.hf
 
 jobs:
@@ -31,26 +29,14 @@ jobs:
       work: ${{ steps.plan.outputs.work }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - id: plan
         env:
           SCRIPT: ${{ inputs.script }}
-          PARTS: ${{ inputs.parts || '10' }}
-          BEFORE: ${{ github.event.before }}
-        run: |
-          if [ -n "$SCRIPT" ]; then
-            files="$SCRIPT"
-          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            files=$(git diff --name-only --diff-filter=AMR "$BEFORE" HEAD -- 'episodes/*.json')
-          else
-            files=$(git diff-tree --no-commit-id -r --name-only --diff-filter=AMR HEAD -- 'episodes/*.json')
-          fi
-          python3 scripts/plan_episodes.py "$PARTS" $files >> "$GITHUB_OUTPUT"
+          PARTS: ${{ inputs.parts }}
+        run: python3 scripts/plan_episodes.py "${PARTS:-10}" "$SCRIPT" >> "$GITHUB_OUTPUT"
 
   model:
     needs: plan
-    if: needs.plan.outputs.work != '[]'
     runs-on: ubuntu-latest
     steps:
       - id: cache
