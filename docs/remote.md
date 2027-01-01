@@ -2,6 +2,8 @@
 
 GitHub Actions records the episode, nothing has to be installed on your machine.
 
+Work in your own copy: if the repository is not yours, fork it and enable workflows in the Actions tab of the fork.
+
 1. An agent or you write the script as `episodes/<name>.json` ([format](script-format.md)). Use letters, digits, `-` and `_` in the name.
 2. Commit and push. Nothing starts by itself.
 3. Start the workflow: Actions tab, `episode`, **Run workflow**, enter the path of the script. Or:

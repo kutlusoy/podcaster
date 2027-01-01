@@ -64,6 +64,7 @@ python -m podcaster preflight
 ```
 
 - `ready`: render.
+- Only `ffmpeg` missing: install it (`apt-get install ffmpeg`, `brew install ffmpeg`) and run `preflight` again.
 - `this machine can record`: run the listed commands in a virtual environment (`python -m venv .venv && . .venv/bin/activate`). They download several GB and, for `cpp`, build third-party code, so tell the user first.
 - `cannot record here`: tell the user the reasons. If a reason is a blocked address, the user may be able to allow it, see [`docs/containers.md`](../../docs/containers.md). Otherwise offer the remote mode.
 
